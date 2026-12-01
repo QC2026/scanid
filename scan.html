@@ -230,14 +230,14 @@ async function autoSave(){
 
     async function kirimSatu(kirim){
     percobaan++;
-    if(statusEl) statusEl.innerText = "⏳ MENGIRIM ("+percobaan+"x)... " + wib.full_display;
-    try{
-      let url = GOOGLE_URL + '?' + new URLSearchParams(kirim).toString();
-       // ⬇️ GANTI BARIS LAMA
-      await fetch(url, { method: 'GET', mode: 'no-cors', keepalive: true });
-      if(statusEl) statusEl.innerText = "✅ TERKIRIM " + wib.full_display;
-      return true;
-    }catch(e){
+      try{
+  let url = GOOGLE_URL + '?' + new URLSearchParams(kirim).toString();
+  statusEl.innerText = "⏳ MENGIRIM ("+percobaan+"x)... " + wib.full_display;
+  fetch(url, { method: 'GET', mode: 'no-cors', keepalive: true });
+  await new Promise(r=>setTimeout(r, 800));
+  statusEl.innerText = "✅ TERKIRIM " + wib.full_display;
+  return true;
+  }catch(e){
       if(statusEl) statusEl.innerText = "⚠️ GAGAL, COBA LAGI 3 DETIK ("+percobaan+"x)";
       await new Promise(r=>setTimeout(r, 3000));
       return kirimSatu(kirim);
@@ -254,9 +254,9 @@ async function autoSave(){
       await kirimSatu(k);
       await new Promise(r=>setTimeout(r, 500)); // jeda 0.5 detik ben ora numpuk
     }
-
-    alert('✅ Masuk Sheet '+ TYPE +'! ' + wib.jam);
-    location.href = 'index.html';
+    statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE + " " + wib.tgl_id + " " + wib.jam + " WIB";
+alert('✅ TERKIRIM KE SHEET ' + TYPE + '\n' + wib.tgl_id + ' ' + wib.jam + ' WIB\nData ws masuk Sheet!');
+     location.href = 'index.html';
   } finally {
     lagiKirim = false;
   }
