@@ -231,47 +231,66 @@ async function autoSave(){
   percobaan++;
   try {
     let url = GOOGLE_URL + '?' + new URLSearchParams(kirim).toString();
-    statusEl.innerText = "⏳ MENGIRIM (" + percobaan + "x)... " + wib.full_display;
+    console.log("NGIRIM KE:", url); // Cek neng Console, URL e bener opo ora!
     
-    // Gunakan 'await' agar benar-benar menunggu proses kirim selesai
+    if (statusEl) statusEl.innerText = "⏳ MENGIRIM (" + percobaan + "x)...";
+
+    // Ojo no-cors nek pengen ngerti sukses opo ora!
     await fetch(url, { method: 'GET', mode: 'no-cors' });
     
-    statusEl.innerText = "✅ TERKIRIM " + wib.full_display;
-    percobaan = 0; // Reset percobaan untuk item berikutnya
+    if (statusEl) statusEl.innerText = "✅ TERKIRIM";
+    percobaan = 0;
     return true;
   } catch (e) {
-    if (statusEl) statusEl.innerText = "⚠️ GAGAL, COBA LAGI 3 DETIK (" + percobaan + "x)";
-    await new Promise(r => setTimeout(r, 3000));
-    return kirimSatu(kirim);
+    console.error("GAGAL KIRIM:", e);
+    // Maksimal 3x tok! Ojo ngulang terus!
+    if (percobaan < 3) {
+      if (statusEl) statusEl.innerText = "⚠️ GAGAL, COBA LAGI (" + percobaan + "x)";
+      await new Promise(r => setTimeout(r, 3000));
+      return kirimSatu(kirim);
+    } else {
+      percobaan = 0;
+      alert("❌ GAGAL KIRIM 3x! Cek Console (F12)!\nError: " + e.message);
+      return false; // Ben prosesScan iso lanjut, ora macet!
+    }
   }
-}
 }
 
 async function prosesScan() {
+  // 1. Cek tombol e dobel klik opo ora
   if (lagiKirim) {
-    statusEl.innerText = "⏳ Lagi ngirim, tunggu...";
+    alert("⏳ Lagi ngirim, tunggu...");
     return;
   }
-  
-  // Pastikan daftarKirim ada isinya
+
+  // 2. Pop-up iki WAJIB metu! Nek ora metu, berarti fungsi ne ora dipanggil!
+  alert("MULAI NGIRIM... Cek Console!");
+  console.log("daftarKirim:", daftarKirim);
+  console.log("GOOGLE_URL:", GOOGLE_URL);
+  console.log("TYPE:", TYPE);
+
   if (!daftarKirim || daftarKirim.length === 0) {
-    alert("⚠️ Tidak ada data untuk dikirim!");
+    alert("⚠️ Tidak ada data untuk dikirim! daftarKirim kosong!");
+    return;
+  }
+
+  if (!GOOGLE_URL || GOOGLE_URL.includes("PASTE")) {
+    alert("❌ GOOGLE_URL durung diisi / salah!");
     return;
   }
 
   lagiKirim = true;
   try {
     for (let k of daftarKirim) {
-      await kirimSatu(k);
-      await new Promise(r => setTimeout(r, 500)); 
+      let ok = await kirimSatu(k);
+      if (!ok) break; // Nek gagal, stop, ojo diteruske
+      await new Promise(r => setTimeout(r, 500));
     }
     
-    statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE + " " + wib.tgl_id + " " + wib.jam + " WIB";
-    alert('✅ TERKIRIM KE SHEET ' + TYPE + '\n' + wib.tgl_id + ' ' + wib.jam + ' WIB\nData ws masuk Sheet!');
-    
+    if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
+    alert('✅ TERKIRIM KE SHEET ' + TYPE + '\nData ws masuk Sheet!');
     location.href = 'index.html';
   } catch (err) {
-    // Menangkap error jika ada variabel yang salah/tidak terbaca
     alert("❌ Terjadi kesalahan sistem: " + err.message);
     console.error(err);
   } finally {
