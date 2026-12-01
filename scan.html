@@ -227,41 +227,58 @@ async function autoSave(){
     };
     daftarKirim.push(satu);
   }
-
-    async function kirimSatu(kirim){
-    percobaan++;
-      try{
-  let url = GOOGLE_URL + '?' + new URLSearchParams(kirim).toString();
-  statusEl.innerText = "⏳ MENGIRIM ("+percobaan+"x)... " + wib.full_display;
-  fetch(url, { method: 'GET', mode: 'no-cors', keepalive: true });
-  await new Promise(r=>setTimeout(r, 800));
-  statusEl.innerText = "✅ TERKIRIM " + wib.full_display;
-  return true;
-  }catch(e){
-      if(statusEl) statusEl.innerText = "⚠️ GAGAL, COBA LAGI 3 DETIK ("+percobaan+"x)";
-      await new Promise(r=>setTimeout(r, 3000));
-      return kirimSatu(kirim);
-    }
+  async function kirimSatu(kirim) {
+  percobaan++;
+  try {
+    let url = GOOGLE_URL + '?' + new URLSearchParams(kirim).toString();
+    statusEl.innerText = "⏳ MENGIRIM (" + percobaan + "x)... " + wib.full_display;
+    
+    // Gunakan 'await' agar benar-benar menunggu proses kirim selesai
+    await fetch(url, { method: 'GET', mode: 'no-cors' });
+    
+    statusEl.innerText = "✅ TERKIRIM " + wib.full_display;
+    percobaan = 0; // Reset percobaan untuk item berikutnya
+    return true;
+  } catch (e) {
+    if (statusEl) statusEl.innerText = "⚠️ GAGAL, COBA LAGI 3 DETIK (" + percobaan + "x)";
+    await new Promise(r => setTimeout(r, 3000));
+    return kirimSatu(kirim);
   }
-  async function prosesScan(){
-  if(lagiKirim){
+}
+
+async function prosesScan() {
+  if (lagiKirim) {
     statusEl.innerText = "⏳ Lagi ngirim, tunggu...";
     return;
   }
+  
+  // Pastikan daftarKirim ada isinya
+  if (!daftarKirim || daftarKirim.length === 0) {
+    alert("⚠️ Tidak ada data untuk dikirim!");
+    return;
+  }
+
   lagiKirim = true;
-  try{
-    for(let k of daftarKirim){
+  try {
+    for (let k of daftarKirim) {
       await kirimSatu(k);
-      await new Promise(r=>setTimeout(r, 500)); // jeda 0.5 detik ben ora numpuk
+      await new Promise(r => setTimeout(r, 500)); 
     }
+    
     statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE + " " + wib.tgl_id + " " + wib.jam + " WIB";
-alert('✅ TERKIRIM KE SHEET ' + TYPE + '\n' + wib.tgl_id + ' ' + wib.jam + ' WIB\nData ws masuk Sheet!');
-     location.href = 'index.html';
+    alert('✅ TERKIRIM KE SHEET ' + TYPE + '\n' + wib.tgl_id + ' ' + wib.jam + ' WIB\nData ws masuk Sheet!');
+    
+    location.href = 'index.html';
+  } catch (err) {
+    // Menangkap error jika ada variabel yang salah/tidak terbaca
+    alert("❌ Terjadi kesalahan sistem: " + err.message);
+    console.error(err);
   } finally {
     lagiKirim = false;
   }
-} 
 }
+
+    
 function updateJamLive(){const wib=getWIBDateTime();const el=document.getElementById('jamLive');if(el)el.innerText=wib.tgl_id+' '+wib.jam+' WIB'}
 setInterval(updateJamLive,1000);
 updateJamLive();
