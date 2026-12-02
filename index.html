@@ -44,22 +44,20 @@ body{margin:0;background:#080808;color:#ffd700;font-family:sans-serif;padding:12
 </div>
 <div class="btn-keluar" onclick="keluarApp()">❌ KELUAR APLIKASI</div>
 <script>
-  // AUTO HAPUS > 2 HARI - di INDEX (soale history di dalam Index)
   (function(){
   try{
     let all = JSON.parse(localStorage.getItem('riwayat_scan')||localStorage.getItem('riwayat')||'[]');
-    let batas = Date.now() - (4*24*60*60*1000); // GANTI 7 DADI 4 - 4 DINO PISAN
+    let batas = Date.now() - (4*24*60*60*1000);// GANTI 4 JIKA MAU GANTI2,3,...
     let baru = all.filter(d=>{
-      let s = d.TANGGAL || d.waktu || '';
-      if(!s) return true;
-      let t = Date.parse(s);
-      if(isNaN(t)) return true;
+      if(d.ts) return d.ts >= batas;
+      let s = d.TANGGAL || '';
+      let m = s.match(/(\d{2})[\/\-](\d{2})[\/\-](\d{4})/);
+      if(!m) return true;
+      let t = new Date(+m[3], +m[2]-1, +m[1]).getTime();
       return t >= batas;
     });
-    if(baru.length !== all.length){
-      localStorage.setItem('riwayat',JSON.stringify(baru));
-      localStorage.setItem('riwayat_scan',JSON.stringify(baru));
-    }
+    localStorage.setItem('riwayat',JSON.stringify(baru));
+    localStorage.setItem('riwayat_scan',JSON.stringify(baru));
   }catch(e){}
 })();
   function go(t){localStorage.setItem('scan_type',t);location.href='scan.html';}
