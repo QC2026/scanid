@@ -167,10 +167,10 @@ function paksaFokus(){try{const track=html5QrcodeScanner.getRunningTrack();track
 function toggleTorch(){try{const track=html5QrcodeScanner.getRunningTrack();const cap=track.getCapabilities();if(cap.torch){torchOn=!torchOn;track.applyConstraints({advanced:[{torch:torchOn}]})}}catch(e){}}
 async function gantiKamera(){try{await html5QrcodeScanner.stop()}catch{}startCam()}
 <script>
-let lagiKirim = false;
-let percobaan = 0;
-let daftarKirim = [];
-let statusEl = document.getElementById('status');
+var lagiKirim = false;
+var percobaan = 0;
+var daftarKirim = [];
+var statusEl = null;
 
 async function autoSave(){
   let bagian = localStorage.getItem('bagian') || TYPE;
