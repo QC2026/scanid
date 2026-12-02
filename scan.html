@@ -279,7 +279,7 @@ async function kirimSatu(kirim) {
         let response = await fetch(url, { method: 'GET' });
         let data = await response.json();
         
-        if (!data.ok) {
+        if (!data.ok===false) {
             throw new Error(data.msg || "Gagal masuk ke Google Sheet");
         }
 
