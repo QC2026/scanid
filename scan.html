@@ -245,7 +245,7 @@ async function kirimSatu(kirim) {
             return kirimSatu(kirim);
         } else {
             percobaan = 0;
-            alert("✅ TERKIRIM KE SHEET ' + TYPE");
+        alert("❌ GAGAL KIRIM! Penyebab: " + e.message);
             return false;
         }
     }
