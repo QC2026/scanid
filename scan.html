@@ -166,6 +166,11 @@ function setZoom(z){try{const track=html5QrcodeScanner.getRunningTrack();const c
 function paksaFokus(){try{const track=html5QrcodeScanner.getRunningTrack();track.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch{html5QrcodeScanner.stop().then(()=>startCam())}}
 function toggleTorch(){try{const track=html5QrcodeScanner.getRunningTrack();const cap=track.getCapabilities();if(cap.torch){torchOn=!torchOn;track.applyConstraints({advanced:[{torch:torchOn}]})}}catch(e){}}
 async function gantiKamera(){try{await html5QrcodeScanner.stop()}catch{}startCam()}
+<script>
+let lagiKirim = false;
+let percobaan = 0;
+let daftarKirim = [];
+let statusEl = document.getElementById('status');
 
 async function autoSave(){
   let bagian = localStorage.getItem('bagian') || TYPE;
@@ -198,16 +203,12 @@ async function autoSave(){
 
   if(html5QrcodeScanner){ try{ await html5QrcodeScanner.stop() }catch(e){} }
 
-  // === KIRIM PAKE GET, AGAR TDK KEBLOKIR REDIRECT! ===
-  const statusEl = document.getElementById('status');
-  let percobaan = 0;
-  let lagiKirim = false;
-
-  
-  // Siapke data kirim per TYPE
-  let daftarKirim = [];
+  // === SIAPKE DATA, OJO PAKE let LAGI! ===
+  statusEl = document.getElementById('status');
+  percobaan = 0;
+  lagiKirim = false;
+  daftarKirim = [];
   if(TYPE=='BALL'){
-    // BALL: kirim 8x, 
     listBak.forEach(qr=>{
       daftarKirim.push({ QR_BAK: qr, ID_BALL: res['ID BALL']||'', NO_BOX: res['NO BOX']||'', BAGIAN: 'BALL', TYPE: 'BALL', TGL_CLIENT: wib.tgl_id });
     });
@@ -227,82 +228,61 @@ async function autoSave(){
     };
     daftarKirim.push(satu);
   }
-  async function kirimSatu(kirim) {
+} // <-- TUTUP autoSave di sini!
+
+async function kirimSatu(kirim) {
   percobaan++;
   try {
     let url = GOOGLE_URL + '?' + new URLSearchParams(kirim).toString();
-    console.log("NGIRIM KE:", url); // Cek neng Console, URL e bener opo ora!
-    
     if (statusEl) statusEl.innerText = "⏳ MENGIRIM (" + percobaan + "x)...";
-
-    // Ojo no-cors nek pengen ngerti sukses opo ora!
     await fetch(url, { method: 'GET', mode: 'no-cors' });
-    
     if (statusEl) statusEl.innerText = "✅ TERKIRIM";
     percobaan = 0;
     return true;
   } catch (e) {
-    console.error("GAGAL KIRIM:", e);
-    // Maksimal 3x tok! Ojo ngulang terus!
     if (percobaan < 3) {
-      if (statusEl) statusEl.innerText = "⚠️ GAGAL, COBA LAGI (" + percobaan + "x)";
       await new Promise(r => setTimeout(r, 3000));
       return kirimSatu(kirim);
     } else {
       percobaan = 0;
-      alert("❌ GAGAL KIRIM 3x! Cek Console (F12)!\nError: " + e.message);
-      return false; // Ben prosesScan iso lanjut, ora macet!
+      alert("❌ GAGAL KIRIM 3x! Error: " + e.message);
+      return false;
     }
   }
 }
 
 async function prosesScan() {
-  // 1. Cek tombol e dobel klik opo ora
-  if (lagiKirim) {
-    alert("⏳ Lagi ngirim, tunggu...");
-    return;
-  }
-
-  // 2. Pop-up iki WAJIB metu! Nek ora metu, berarti fungsi ne ora dipanggil!
+  if (lagiKirim) { alert("⏳ Lagi ngirim, tunggu..."); return; }
   alert("MULAI NGIRIM... Cek Console!");
-  console.log("daftarKirim:", daftarKirim);
-  console.log("GOOGLE_URL:", GOOGLE_URL);
-  console.log("TYPE:", TYPE);
-
-  if (!daftarKirim || daftarKirim.length === 0) {
-    alert("⚠️ Tidak ada data untuk dikirim! daftarKirim kosong!");
-    return;
-  }
-
-  if (!GOOGLE_URL || GOOGLE_URL.includes("PASTE")) {
-    alert("❌ GOOGLE_URL durung diisi / salah!");
-    return;
-  }
-
+  if (!daftarKirim || daftarKirim.length === 0) { alert("⚠️ daftarKirim kosong!"); return; }
+  if (!GOOGLE_URL || GOOGLE_URL.includes("PASTE")) { alert("❌ GOOGLE_URL durung diisi!"); return; }
   lagiKirim = true;
   try {
     for (let k of daftarKirim) {
       let ok = await kirimSatu(k);
-      if (!ok) break; // Nek gagal, stop, ojo diteruske
+      if (!ok) break;
       await new Promise(r => setTimeout(r, 500));
     }
-    
     if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
-    alert('✅ TERKIRIM KE SHEET ' + TYPE + '\nData ws masuk Sheet!');
+    alert('✅ TERKIRIM KE SHEET ' + TYPE);
     location.href = 'index.html';
   } catch (err) {
-    alert("❌ Terjadi kesalahan sistem: " + err.message);
-    console.error(err);
+    alert("❌ Terjadi kesalahan: " + err.message);
   } finally {
     lagiKirim = false;
   }
 }
-} 
-    
-function updateJamLive(){const wib=getWIBDateTime();const el=document.getElementById('jamLive');if(el)el.innerText=wib.tgl_id+' '+wib.jam+' WIB'}
-setInterval(updateJamLive,1000);
+
+function updateJamLive(){
+  const wib = getWIBDateTime();
+  const el = document.getElementById('jamLive');
+  if(el) el.innerText = wib.tgl_id + ' ' + wib.jam + ' WIB';
+}
+setInterval(updateJamLive, 1000);
 updateJamLive();
-renderSteps();startCam();
+renderSteps();
+startCam();
+</script>
 </script>
 <script>
 // AUTO UPDATE V53- PKJ AUTO UPDATE
