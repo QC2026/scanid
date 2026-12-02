@@ -16,7 +16,7 @@ th{background:#333;color:gold;padding:6px}td{padding:6px;border:1px solid #333}
 <button class="btn btn-gold" onclick="kirimUlang()">🔄 KIRIM MANUAL</button>
 <div id="list" style="margin-top:12px"></div>
 <script>
- (function(){
+ /*(function(){
   try{
     let all = JSON.parse(localStorage.getItem('riwayat_scan')||localStorage.getItem('riwayat')||'[]');
     let batas = Date.now() - (4*24*60*60*1000); // 4 BISA DI GANTI SESUAI KEBUTUHAN
@@ -27,7 +27,7 @@ th{background:#333;color:gold;padding:6px}td{padding:6px;border:1px solid #333}
       if(!m) return true;
       let t = new Date(+m[3], +m[2]-1, +m[1]).getTime();
       return t >= batas;
-    });
+    }); */
     localStorage.setItem('riwayat',JSON.stringify(baru));
     localStorage.setItem('riwayat_scan',JSON.stringify(baru));
   }catch(e){}
