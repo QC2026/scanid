@@ -203,7 +203,6 @@ async function autoSave(){
 
   if(html5QrcodeScanner){ try{ await html5QrcodeScanner.stop() }catch(e){} }
 
-  // === SIAPKE DATA, OJO PAKE let LAGI! ===
   statusEl = document.getElementById('status');
   percobaan = 0;
   lagiKirim = false;
@@ -227,6 +226,7 @@ async function autoSave(){
       TGL_CLIENT: wib.tgl_id
     };
     daftarKirim.push(satu);
+    prosesScan();
   }
 } // <-- TUTUP autoSave di sini!
 
@@ -252,9 +252,8 @@ async function kirimSatu(kirim) {
 }
 
 async function prosesScan() {
-  if (lagiKirim) { alert("⏳ Lagi ngirim, tunggu..."); return; }
-  alert("MULAI NGIRIM... Cek Console!");
-  if (!daftarKirim || daftarKirim.length === 0) { alert("⚠️ daftarKirim kosong!"); return; }
+  if (lagiKirim)  return; 
+  if (!daftarKirim || daftarKirim.length === 0) return; 
   if (!GOOGLE_URL || GOOGLE_URL.includes("PASTE")) { alert("❌ GOOGLE_URL durung diisi!"); return; }
   lagiKirim = true;
   try {
