@@ -209,7 +209,7 @@ async function autoSave(){
   daftarKirim = [];
   if(TYPE=='BALL'){
     listBak.forEach(qr=>{
-      daftarKirim.push({ QR_BAK: qr, ID_BALL: res['ID BALL']||'', NO_BOX: res['NO BOX']||'', BAGIAN: 'BALL', TYPE: 'BALL', TGL_CLIENT: wib.tgl_id });
+      daftarKirim.push({ QR_BAK: qr, ID_BALL: res['ID BALL']||'', NO_BOX: res['NO BOX']||'', BAGIAN: bagian, TYPE: 'BALL', TGL_CLIENT: wib.tgl_id });
     });
   } else {
     let satu = {
