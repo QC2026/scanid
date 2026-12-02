@@ -75,7 +75,6 @@ if ('serviceWorker' in navigator) {
   // AUTO HAPUS >  HARI 7- Neng INDEX (soale History nang njero Index)
 (function(){
   try{ 
-      return; // hapus sementara, mandeg kene
     let all = JSON.parse(localStorage.getItem('riwayat_scan')||localStorage.getItem('riwayat')||'[]');
     let batas = Date.now() - (7*24*60*60*1000);
     let baru = all.filter(d=>{
@@ -280,7 +279,7 @@ async function kirimSatu(kirim) {
         let response = await fetch(url, { method: 'GET' });
         let data = await response.json();
         
-        if (data.ok===false) {
+        if (!data.ok===false) {
             throw new Error(data.msg || "Gagal masuk ke Google Sheet");
         }
 
