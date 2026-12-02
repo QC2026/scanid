@@ -176,23 +176,70 @@ async function autoSave(){
   let bagian = localStorage.getItem('bagian') || TYPE;
   const wib = getWIBDateTime();
   let tgl_input = wib.tgl_id;
-
-  try{
-    let all = JSON.parse(localStorage.getItem('riwayat_scan')||'[]');
+try {
+    let all = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
+    
+    if (TYPE == 'BALL') {
+        listBak.forEach(qr => {
+            if (!qr) return;
+            let idx = all.findIndex(d => d.QR_BAK == qr);
+            if (idx == -1) {
+                all.push({ 
+                    QR_BAK: qr, 
+                    ID_BALL: res['ID BALL'] || '', 
+                    NO_BOX: res['NO BOX'] || '', 
+                    BAGIAN: bagian, 
+                    TANGGAL: tgl_input, 
+                    TGL_CLIENT: wib.tgl_id, 
+                    JAM_SCAN: wib.jam, 
+                    waktu: wib.full_display, 
+                    status: 'Lokal (Pending)' 
+                });
+            } else { 
+                all[idx].ID_BALL = res['ID BALL'] || ''; 
+                all[idx].NO_BOX = res['NO BOX'] || ''; 
+                all[idx].waktu = wib.full_display;
+                all[idx].status = 'Lokal (Pending)';
+            }
+        });
     } else {
-      let qr = res['QR CODE BAK']||'';
-      let idx = all.findIndex(d=>d.QR_BAK==qr && !d.ID_BALL);
-      if(idx==-1) all.push({ QR_BAK:qr, ID_PC:res['ID PC']||'', ID_GL:res['ID GL 1']||'', ID_GL2:res['ID GL 2']||'', ID_KMS:TYPE=='KMS'?res['ID KMS']||'':'', ID_PACK:TYPE=='PACK'?res['ID PACK']||'':'', ID_BDL:TYPE=='BDL'?res['ID BDL']||'':'', JML:res['JML']||'', BAGIAN:bagian, TANGGAL:tgl_input, JAM_SCAN:wib.jam, waktu:wib.full_display, status:'Lokal (Pending)' });
-      else {
-        if(TYPE=='KMS') all[idx].ID_KMS=res['ID KMS']||'';
-        if(TYPE=='PACK') all[idx].ID_PACK=res['ID PACK']||'';
-        if(TYPE=='BDL') all[idx].ID_BDL=res['ID BDL']||'';
-        if(TYPE=='BDL') all[idx].JML=res['JML']||'';
-      }
+        let qr = res['QR CODE BAK'] || '';
+        let idx = all.findIndex(d => d.QR_BAK == qr && !d.ID_BALL);
+        if (idx == -1) {
+            all.push({ 
+                QR_BAK: qr, 
+                ID_PC: res['ID PC'] || '', 
+                ID_GL: res['ID GL 1'] || '', 
+                ID_GL2: res['ID GL 2'] || '', 
+                ID_KMS: TYPE == 'KMS' ? res['ID KMS'] || '' : '', 
+                ID_PACK: TYPE == 'PACK' ? res['ID PACK'] || '' : '', 
+                ID_BDL: TYPE == 'BDL' ? res['ID BDL'] || '' : '', 
+                JML: res['JML'] || '', 
+                BAGIAN: bagian, 
+                TANGGAL: tgl_input, 
+                JAM_SCAN: wib.jam, 
+                waktu: wib.full_display, 
+                status: 'Lokal (Pending)' 
+            });
+        } else {
+            if (TYPE == 'KMS') all[idx].ID_KMS = res['ID KMS'] || '';
+            if (TYPE == 'PACK') all[idx].ID_PACK = res['ID PACK'] || '';
+            if (TYPE == 'BDL') all[idx].ID_BDL = res['ID BDL'] || '';
+            if (TYPE == 'BDL') all[idx].JML = res['JML'] || '';
+            all[idx].waktu = wib.full_display;
+            all[idx].status = 'Lokal (Pending)';
+        }
     }
+
+    // Wajib ada untuk menyimpan kembali ke memori browser
     localStorage.setItem('riwayat_scan', JSON.stringify(all));
     localStorage.setItem('riwayat', JSON.stringify(all));
-  }catch(err){ alert("Gagal simpen riwayat: "+err); return; }
+
+} catch (err) {
+    alert("Gagal simpen riwayat: " + err);
+    return;
+}
+
 
   if(html5QrcodeScanner){ try{ await html5QrcodeScanner.stop() }catch(e){} }
 
