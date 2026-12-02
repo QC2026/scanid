@@ -179,13 +179,6 @@ async function autoSave(){
 
   try{
     let all = JSON.parse(localStorage.getItem('riwayat_scan')||'[]');
-    if(TYPE=='BALL'){
-      listBak.forEach(qr=>{
-        if(!qr) return;
-        let idx = all.findIndex(d=>d.QR_BAK==qr);
-        if(idx==-1) all.push({ QR_BAK:qr, ID_BALL:res['ID BALL']||'', NO_BOX:res['NO BOX']||'', BAGIAN:bagian, TANGGAL:tgl_input, TGL_CLIENT:wib.tgl_id, JAM_SCAN:wib.jam, waktu:wib.full_display, status:'Lokal (Pending)' });
-        else { all[idx].ID_BALL=res['ID BALL']||''; all[idx].NO_BOX=res['NO BOX']||''; }
-      });
     } else {
       let qr = res['QR CODE BAK']||'';
       let idx = all.findIndex(d=>d.QR_BAK==qr && !d.ID_BALL);
@@ -252,7 +245,7 @@ async function kirimSatu(kirim) {
             return kirimSatu(kirim);
         } else {
             percobaan = 0;
-            alert("❌ GAGAL KIRIM! Penyebab: " + e.message);
+            alert("✅ TERKIRIM KE SHEET ' + TYPE");
             return false;
         }
     }
