@@ -185,6 +185,7 @@ try {
             let idx = all.findIndex(d => d.QR_BAK == qr);
             if (idx == -1) {
                 all.push({ 
+                    ts: Date.now(),
                     QR_BAK: qr, 
                     ID_BALL: res['ID BALL'] || '', 
                     NO_BOX: res['NO BOX'] || '', 
@@ -196,6 +197,7 @@ try {
                     status: 'Lokal (Pending)' 
                 });
             } else { 
+                all[idx].ts = Date.now();
                 all[idx].ID_BALL = res['ID BALL'] || ''; 
                 all[idx].NO_BOX = res['NO BOX'] || ''; 
                 all[idx].waktu = wib.full_display;
@@ -207,6 +209,7 @@ try {
         let idx = all.findIndex(d => d.QR_BAK == qr && !d.ID_BALL);
         if (idx == -1) {
             all.push({ 
+                ts: Date.now(),
                 QR_BAK: qr, 
                 ID_PC: res['ID PC'] || '', 
                 ID_GL: res['ID GL 1'] || '', 
@@ -222,6 +225,7 @@ try {
                 status: 'Lokal (Pending)' 
             });
         } else {
+            all[idx].ts = Date.now();
             if (TYPE == 'KMS') all[idx].ID_KMS = res['ID KMS'] || '';
             if (TYPE == 'PACK') all[idx].ID_PACK = res['ID PACK'] || '';
             if (TYPE == 'BDL') all[idx].ID_BDL = res['ID BDL'] || '';
@@ -231,7 +235,6 @@ try {
         }
     }
 
-    // Wajib ada untuk menyimpan kembali ke memori browser
     localStorage.setItem('riwayat_scan', JSON.stringify(all));
     localStorage.setItem('riwayat', JSON.stringify(all));
 
@@ -239,7 +242,6 @@ try {
     alert("Gagal simpen riwayat: " + err);
     return;
 }
-
 
   if(html5QrcodeScanner){ try{ await html5QrcodeScanner.stop() }catch(e){} }
 
@@ -322,6 +324,7 @@ async function prosesScan() {
             let idx = allRiwayat.findIndex(d => d.QR_BAK == k.QR_BAK);
             if (idx !== -1) {
                 allRiwayat[idx].status = 'Terkirim';
+                allRiwayat[idx].ts = Date.now();
             }
 
             await new Promise(r => setTimeout(r, 500));
