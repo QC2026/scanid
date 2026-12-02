@@ -19,7 +19,7 @@ th{background:#333;color:gold;padding:6px}td{padding:6px;border:1px solid #333}
  (function(){
   try{
     let all = JSON.parse(localStorage.getItem('riwayat_scan')||localStorage.getItem('riwayat')||'[]');
-    let batas = Date.now() - (4*24*60*60*1000);
+    let batas = Date.now() - (4*24*60*60*1000); // 4 BISA DI GANTI SESUAI KEBUTUHAN
     let baru = all.filter(d=>{
       if(d.ts) return d.ts >= batas;
       let s = d.TANGGAL || '';
