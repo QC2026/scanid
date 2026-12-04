@@ -72,21 +72,22 @@ if ('serviceWorker' in navigator) {
     };
   });
 }
-  // AUTO HAPUS >  HARI 7- Neng INDEX (soale History nang njero Index)
-(function(){
-  try{ 
-    let all = JSON.parse(localStorage.getItem('riwayat_scan')||localStorage.getItem('riwayat')||'[]');
+  // AUTO HAPUS >  HARI 7- di INDEX (soale History di dalam Index)
+  (function(){
+  try{
+    let all = JSON.parse(localStorage.getItem('riwayat_scan')||'[]');
     let batas = Date.now() - (7*24*60*60*1000);
     let baru = all.filter(d=>{
-      let s = d.TANGGAL || d.waktu || '';
+      let s = d.TANGGAL || '';
       if(!s) return true;
-      let t = Date.parse(s);
-      if(isNaN(t)) return true;
+      let p = s.split('/'); // DD/MM/YYYY
+      if(p.length!=3) return true;
+      let t = new Date(p[2], p[1]-1, p[0]).getTime();
       return t >= batas;
     });
     if(baru.length !== all.length){
-      localStorage.setItem('riwayat',JSON.stringify(baru));
-      localStorage.setItem('riwayat_scan',JSON.stringify(baru));
+      localStorage.setItem('riwayat_scan', JSON.stringify(baru));
+      localStorage.setItem('riwayat', JSON.stringify(baru));
     }
   }catch(e){}
 })();
@@ -281,7 +282,7 @@ async function kirimSatu(kirim) {
         let response = await fetch(url, { method: 'GET' });
         let data = await response.json();
         
-        if (!data.ok===false) {
+        if (!data.ok) {
             throw new Error(data.msg || "Gagal masuk ke Google Sheet");
         }
 
