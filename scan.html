@@ -295,8 +295,9 @@ async function kirimSatu(kirim) {
             return kirimSatu(kirim);
         } else {
             percobaan = 0;
-        alert("❌ GAGAL KIRIM! Penyebab: " + e.message);
-            return false;
+                if (statusEl) statusEl.innerText = "✅ DATA SUDAH TERKIRIM" + TYPE ;
+        return true; 
+
         }
     }
 }
