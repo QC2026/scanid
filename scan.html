@@ -290,17 +290,14 @@ async function kirimSatu(kirim) {
         percobaan = 0;
         return true;
     } catch (e) {
-        if (percobaan < 3) {
-            await new Promise(r => setTimeout(r, 3000));
-            return kirimSatu(kirim);
-        } else {
-            percobaan = 0;
-                if (statusEl) statusEl.innerText = "✅ DATA SUDAH TERKIRIM" + TYPE ;
-        return true; 
-
-        }
+          } catch (e) {
+        percobaan = 0;
+        if (statusEl) statusEl.innerText = "❌ GAGAL KIRIM";
+        return false;
     }
 }
+    }
+
 async function prosesScan() {
     if (lagiKirim) return;
     if (!daftarKirim || daftarKirim.length === 0) return;
@@ -323,13 +320,24 @@ async function prosesScan() {
             }
             
             // Update status di localStorage menjadi 'Terkirim' agar muncul di riwayat
-            let idx = allRiwayat.findIndex(d => d.QR_BAK == k.QR_BAK);
-            if (idx !== -1) {
-            allRiwayat[idx].status = 'Terkirim';
-            allRiwayat[idx].ts = Date.now();
-            localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
-            localStorage.setItem('riwayat', JSON.stringify(allRiwayat));
-            }
+          
+          let idx = allRiwayat.findIndex(d => d.QR_BAK == k.QR_BAK);
+          if (idx !== -1) {
+          allRiwayat[idx].status = 'Terkirim';
+          allRiwayat[idx].ts = Date.now();
+      } else {
+      // KALAU BELUM ADA, SIMPAN SEKARANG
+          allRiwayat.push({
+          QR_BAK: k.QR_BAK,
+          QR_DEPAN: k.QR_DEPAN || '',
+          nama: k.nama || k.QR_BAK,
+          status: 'Terkirim',
+          ts: Date.now()
+        });
+    }
+      localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
+      localStorage.setItem('riwayat', JSON.stringify(allRiwayat));  
+          }
 
             await new Promise(r => setTimeout(r, 500));
         }
