@@ -295,10 +295,7 @@ async function kirimSatu(kirim) {
         return false;
     }
   }
-
-    
-
-async function prosesScan() {
+    async function prosesScan() {
     if (lagiKirim) return;
     if (!daftarKirim || daftarKirim.length === 0) return;
     if (!GOOGLE_URL || GOOGLE_URL.includes("PASTE")) { 
@@ -317,10 +314,8 @@ async function prosesScan() {
                 semuaSukses = false;
                 break;
             }
-            
             // Update status di localStorage menjadi 'Terkirim' agar muncul di riwayat
-          
-          let idx = allRiwayat.findIndex(d => d.QR_BAK == k.QR_BAK);
+           let idx = allRiwayat.findIndex(d => d.QR_BAK == k.QR_BAK);
           if (idx !== -1) {
           allRiwayat[idx].status = 'Terkirim';
           allRiwayat[idx].ts = Date.now();
@@ -350,6 +345,7 @@ async function prosesScan() {
         lagiKirim = false;
     }
 }
+  }
 
 
 function updateJamLive(){
