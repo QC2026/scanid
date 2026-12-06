@@ -296,7 +296,7 @@ async function kirimSatu(kirim) {
         return false;
     }
 }
-    }
+    
 
 async function prosesScan() {
     if (lagiKirim) return;
@@ -368,8 +368,8 @@ renderSteps();
 startCam();
 </script>
 <script>
-// AUTO UPDATE V56- PKJ AUTO UPDATE
-var VERSI_SERVER = "56";
+// AUTO UPDATE V57- PKJ AUTO UPDATE
+var VERSI_SERVER = "57";
 var VERSI_HP = localStorage.getItem("VERSI_APP");
 if(VERSI_HP !== VERSI_SERVER){
   localStorage.setItem("VERSI_APP", VERSI_SERVER);
@@ -377,7 +377,7 @@ if(VERSI_HP !== VERSI_SERVER){
 }
 </script>
   <script>
-// AUTO BERSIH + SINKRON RIWAYAT V56
+// AUTO BERSIH + SINKRON RIWAYAT V57
     
 try {
   let a = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
