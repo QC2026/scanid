@@ -291,7 +291,7 @@ async function kirimSatu(kirim) {
         return true;
     } catch (e) {
         percobaan = 0;
-        if (statusEl) statusEl.innerText = "✅ TERKIRIM ke sheet";
+        if (statusEl) statusEl.innerText = "❌ GAGAL KIRIM ke sheet";
         return false;
     }
   }
@@ -334,14 +334,13 @@ async function kirimSatu(kirim) {
           
           await new Promise(r => setTimeout(r, 500));
         }
-          if (semuaSukses) {
-            if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
+           if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
             alert('✅ TERKIRIM KE SHEET ' + TYPE);
             location.href = 'index.html';
-        }
-    } catch (err) {
-        alert("❌ Terjadi kesalahan: " + err.message);
-    } finally {
+        
+      } catch (err) {
+          alert("❌ Terjadi kesalahan: " + err.message);
+      } finally {
         lagiKirim = false;
     }
 }
