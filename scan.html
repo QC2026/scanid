@@ -331,7 +331,7 @@ async function kirimSatu(kirim) {
     }
       localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
       localStorage.setItem('riwayat', JSON.stringify(allRiwayat));  
-          }
+          
           await new Promise(r => setTimeout(r, 500));
         }
           if (semuaSukses) {
