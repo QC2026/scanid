@@ -360,8 +360,8 @@ renderSteps();
 startCam();
 </script>
 <script>
-// AUTO UPDATE V55- PKJ AUTO UPDATE
-var VERSI_SERVER = "55";
+// AUTO UPDATE V56- PKJ AUTO UPDATE
+var VERSI_SERVER = "56";
 var VERSI_HP = localStorage.getItem("VERSI_APP");
 if(VERSI_HP !== VERSI_SERVER){
   localStorage.setItem("VERSI_APP", VERSI_SERVER);
@@ -369,12 +369,19 @@ if(VERSI_HP !== VERSI_SERVER){
 }
 </script>
   <script>
-// AUTO BERSIH PENDING LAMA V55
+// AUTO BERSIH + SINKRON RIWAYAT V56
+    
 try {
   let a = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
+  let b = JSON.parse(localStorage.getItem('riwayat') || '[]');
+  // nek riwayat kosong tapi riwayat_scan ono, copy
+  if (b.length === 0 && a.length > 0) {
+    localStorage.setItem('riwayat', JSON.stringify(a));
+    b = a;
+  }
   let berubah = false;
   let sekarang = Date.now();
-  a.forEach(d => {
+  b.forEach(d => {
     if (d.status !== 'Terkirim' && d.ts && (sekarang - d.ts > 86400000)) {
       d.status = 'Terkirim';
       berubah = true;
@@ -384,12 +391,11 @@ try {
       berubah = true;
     }
   });
-  if (berubah) {
-    localStorage.setItem('riwayat_scan', JSON.stringify(a));
-    localStorage.setItem('riwayat', JSON.stringify(a));
+  if (berubah || b.length > 0) {
+    localStorage.setItem('riwayat_scan', JSON.stringify(b));
+    localStorage.setItem('riwayat', JSON.stringify(b));
   }
 } catch(e){}
 </script>
-
 </body>
 </html>
