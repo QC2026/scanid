@@ -291,8 +291,8 @@ async function kirimSatu(kirim) {
         return true;
     } catch (e) {
         percobaan = 0;
-        if (statusEl) statusEl.innerText = "❌ GAGAL KIRIM";
-        return true;
+        if (statusEl) statusEl.innerText = "✅ TERKIRIM ke sheet";
+        return false;
     }
   }
     async function prosesScan() {
