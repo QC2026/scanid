@@ -308,8 +308,7 @@ async function prosesScan() {
     
     lagiKirim = true;
     let semuaSukses = true;
-
-    try {
+      try {
         let allRiwayat = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
 
         for (let k of daftarKirim) {
@@ -338,14 +337,9 @@ async function prosesScan() {
       localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
       localStorage.setItem('riwayat', JSON.stringify(allRiwayat));  
           }
-
-            await new Promise(r => setTimeout(r, 500));
+          await new Promise(r => setTimeout(r, 500));
         }
-}
-
-        
-
-        if (semuaSukses) {
+          if (semuaSukses) {
             if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
             alert('✅ TERKIRIM KE SHEET ' + TYPE);
             location.href = 'index.html';
