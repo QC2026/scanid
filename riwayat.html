@@ -54,7 +54,7 @@ function tampil(){
  });}
  document.getElementById('list').innerHTML=h;
 }
- let lagiKirim = false; // KUNCI - ben ora dobel
+ let lagiKirim = false;
 
 async function kirimUlang(){
  if(lagiKirim) return; // Nek lagi ngirim, ojo ngirim meneh!
@@ -67,7 +67,7 @@ async function kirimUlang(){
      await fetch(URL_GAS,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(d),mode:'no-cors'}); 
      d.terkirim=true; 
      d.status='sukses';
-     // SIMPEN LANGSUNG PER DATA, OJO NUNGGU RAMPUNG KABEH!
+    
      localStorage.setItem('riwayat',JSON.stringify(all)); 
      localStorage.setItem('riwayat_scan',JSON.stringify(all));
    }catch(e){} 
@@ -78,4 +78,34 @@ async function kirimUlang(){
  lagiKirim = false; // BUKA KUNCI
  tampil();
 }
-</script></body></html>
+</script>
+ <script>
+// AUTO BERSIH + SINKRON RIWAYAT V56
+try {
+  let a = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
+  let b = JSON.parse(localStorage.getItem('riwayat') || '[]');
+  // nek riwayat kosong tapi riwayat_scan ono, copy
+  if (b.length === 0 && a.length > 0) {
+    localStorage.setItem('riwayat', JSON.stringify(a));
+    b = a;
+  }
+  let berubah = false;
+  let sekarang = Date.now();
+  b.forEach(d => {
+    if (d.status !== 'Terkirim' && d.ts && (sekarang - d.ts > 86400000)) {
+      d.status = 'Terkirim';
+      berubah = true;
+    }
+    if (d.status !== 'Terkirim' && !d.ts) {
+      d.status = 'Terkirim';
+      berubah = true;
+    }
+  });
+  if (berubah || b.length > 0) {
+    localStorage.setItem('riwayat_scan', JSON.stringify(b));
+    localStorage.setItem('riwayat', JSON.stringify(b));
+  }
+} catch(e){}
+</script>
+</body>
+</html>
