@@ -325,16 +325,16 @@ async function prosesScan() {
             // Update status di localStorage menjadi 'Terkirim' agar muncul di riwayat
             let idx = allRiwayat.findIndex(d => d.QR_BAK == k.QR_BAK);
             if (idx !== -1) {
-                allRiwayat[idx].status = 'Terkirim';
-                allRiwayat[idx].ts = Date.now();
+            allRiwayat[idx].status = 'Terkirim';
+            allRiwayat[idx].ts = Date.now();
+            localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
+            localStorage.setItem('riwayat', JSON.stringify(allRiwayat));
             }
 
             await new Promise(r => setTimeout(r, 500));
         }
 
-        // Simpan kembali perubahan status ke localStorage
-        localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
-        localStorage.setItem('riwayat', JSON.stringify(allRiwayat));
+        
 
         if (semuaSukses) {
             if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
@@ -360,13 +360,36 @@ renderSteps();
 startCam();
 </script>
 <script>
-// AUTO UPDATE V54- PKJ AUTO UPDATE
-var VERSI_SERVER = "54";
+// AUTO UPDATE V55- PKJ AUTO UPDATE
+var VERSI_SERVER = "55";
 var VERSI_HP = localStorage.getItem("VERSI_APP");
 if(VERSI_HP !== VERSI_SERVER){
   localStorage.setItem("VERSI_APP", VERSI_SERVER);
   window.location.href = window.location.href.split('?')[0] + "?v=" + Date.now();
 }
 </script>
+  <script>
+// AUTO BERSIH PENDING LAMA V55
+try {
+  let a = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
+  let berubah = false;
+  let sekarang = Date.now();
+  a.forEach(d => {
+    if (d.status !== 'Terkirim' && d.ts && (sekarang - d.ts > 86400000)) {
+      d.status = 'Terkirim';
+      berubah = true;
+    }
+    if (d.status !== 'Terkirim' && !d.ts) {
+      d.status = 'Terkirim';
+      berubah = true;
+    }
+  });
+  if (berubah) {
+    localStorage.setItem('riwayat_scan', JSON.stringify(a));
+    localStorage.setItem('riwayat', JSON.stringify(a));
+  }
+} catch(e){}
+</script>
+
 </body>
 </html>
