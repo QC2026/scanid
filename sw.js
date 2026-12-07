@@ -1,6 +1,5 @@
-const CACHE_NAME = 'qc-scan-v4-final-terang';
+const CACHE_NAME = 'qc-scan-v5-final';
 const urlsToCache = [
-  './',
   './index.html',
   './scan.html',
   './riwayat.html',
@@ -25,20 +24,16 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  // Kalau scan.html, coba internet dulu biar terbaru, kalau offline baru pakai cache!
-  if (event.request.url.includes('scan.html')) {
-    event.respondWith(
-      fetch(event.request)
-        .then(res => {
-          // kalau online, simpan yang terbaru ke cache
-          caches.open(CACHE_NAME).then(c => c.put(event.request, res.clone()));
-          return res;
-        })
-        .catch(() => caches.match(event.request))
-    );
-    return;
-  }
   event.respondWith(
-    caches.match(event.request).then(res => res || fetch(event.request))
+    caches.match(event.request, { ignoreSearch: true }).then(cached => {
+      const fetchPromise = fetch(event.request).then(res => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(event.request, clone));
+        }
+        return res;
+      }).catch(() => cached);
+      return cached || fetchPromise;
+    })
   );
 });
