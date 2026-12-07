@@ -170,7 +170,19 @@ var lagiKirim = false;
 var percobaan = 0;
 var daftarKirim = [];
 var statusEl = null;
-
+function hitungBDL(idBdl) {
+  const wib = getWIBDateTime();
+  let tglHariIni = wib.tgl_id;
+  let all = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
+  
+  let jumlah = all.filter(d => 
+    String(d.ID_BDL || '').trim().toUpperCase() === String(idBdl || '').trim().toUpperCase() && 
+    d.TANGGAL === tglHariIni
+  ).length;
+  
+  return jumlah;
+}
+ 
 async function autoSave(){
   let bagian = localStorage.getItem('bagian') || TYPE;
   const wib = getWIBDateTime();
@@ -203,9 +215,9 @@ try {
                 all[idx].status = 'Lokal (Pending)';
             }
         });
-    } else {
+           } else {
         let qr = res['QR CODE BAK'] || '';
-        let idx = all.findIndex(d => d.QR_BAK == qr && !d.ID_BALL);
+        let idx = (TYPE == 'BDL') ? -1 : all.findIndex(d => d.QR_BAK == qr && !d.ID_BALL);
         if (idx == -1) {
             all.push({ 
                 ts: Date.now(),
