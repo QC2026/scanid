@@ -184,7 +184,7 @@ function hitungBDL(idBdl) {
 }
  
 async function autoSave(){
-  let bagian = localStorage.getItem('bagian') || TYPE;
+  let bagian = new URLSearchParams(location.search).get('bagian') || localStorage.getItem('bagian') || 'GL';
   const wib = getWIBDateTime();
   let tgl_input = wib.tgl_id;
 try {
