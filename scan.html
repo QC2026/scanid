@@ -184,7 +184,7 @@ function hitungBDL(idBdl) {
 }
  
 async function autoSave(){
-  let bagian = new URLSearchParams(location.search).get('bagian') || localStorage.getItem('bagian') || 'GL';
+  let bagian = localStorage.getItem('bagian') || TYPE;
   const wib = getWIBDateTime();
   let tgl_input = wib.tgl_id;
 try {
@@ -281,19 +281,26 @@ try {
     daftarKirim.push(satu);
   }
     prosesScan();
-  
-} // <-- TUTUP autoSave di sini!
-async function kirimSatu(kirim) {
+} // TUTUP SAVE
+
+      async function kirimSatu(kirim) {
     percobaan++;
     try {
         let url = GOOGLE_URL + '?' + new URLSearchParams(kirim).toString();
         if (statusEl) statusEl.innerText = "⏳ MENGIRIM (" + percobaan + "x)...";
         
         let response = await fetch(url, { method: 'GET' });
-        let data = await response.json();
+        let teksAsli = await response.text(); // Baca teks mentah dulu supaya tidak langsung crash
+        
+        let data;
+        try {
+            data = JSON.parse(teksAsli);
+        } catch (errJson) {
+            throw new Error("Server tidak membalas JSON. Balasan: " + teksAsli.substring(0, 100));
+        }
         
         if (!data.ok) {
-            throw new Error(data.msg || "Gagal masuk ke Google Sheet");
+            throw new Error(data.msg || "Ditolak oleh Google Sheet");
         }
 
         if (statusEl) statusEl.innerText = "✅ TERKIRIM";
@@ -301,11 +308,13 @@ async function kirimSatu(kirim) {
         return true;
     } catch (e) {
         percobaan = 0;
-        if (statusEl) statusEl.innerText = "❌ GAGAL KIRIM ke sheet";
+        if (statusEl) statusEl.innerText = "❌ GAGAL";
+        alert("❌ GAGAL MASUK SHEET:\n" + e.message + "\n\nData dikirim:\n" + JSON.stringify(kirim));
         return false;
     }
-  }
-    async function prosesScan() {
+}
+
+      async function prosesScan() {
     if (lagiKirim) return;
     if (!daftarKirim || daftarKirim.length === 0) return;
     if (!GOOGLE_URL || GOOGLE_URL.includes("PASTE")) { 
@@ -344,9 +353,12 @@ async function kirimSatu(kirim) {
           
           await new Promise(r => setTimeout(r, 800));
         }
-           if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
+            if (semuaSukses) {
+            if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
             alert('✅ TERKIRIM KE SHEET ' + TYPE);
             location.href = 'index.html';
+        }
+
         
       } catch (err) {
           alert("❌ Terjadi kesalahan: " + err.message);
