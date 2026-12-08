@@ -359,22 +359,21 @@ async function prosesScan() {
         }
 
         // CEK APAKAH SEMUA DATA BENAR-BENAR TERKIRIM
-        if (jumlahTerkirim === totalData) {
-            if (statusEl) statusEl.innerText = "✅ SEMUA TERKIRIM KE SHEET " + TYPE;
-            alert(`✅ BERHASIL! Semua (${jumlahTerkirim}/${totalData}) data terkirim ke sheet ${TYPE}`);
-            location.href = 'index.html';
+            if (jumlahTerkirim === totalData) {
+            if (statusEl) statusEl.innerText = "✅ Terkirim";
+            setTimeout(() => {
+                location.href = 'index.html';
+            }, 1000);
         } else {
-            if (statusEl) statusEl.innerText = `⚠️ HANYA ${jumlahTerkirim} DARI ${totalData} TERKIRIM`;
-            alert(`⚠️ PERINGATAN: Hanya ${jumlahTerkirim} dari ${totalData} data yang masuk ke sheet. Cek koneksi internet lalu kirim ulang sisa data.`);
+            if (statusEl) statusEl.innerText = `⏳ Baru ${jumlahTerkirim} dari ${totalData} yang masuk, kirim ulang ya`;
         }
         
     } catch (err) {
-        alert("❌ Terjadi kesalahan: " + err.message);
+        if (statusEl) statusEl.innerText = "⏳ Coba kirim ulang ya";
     } finally {
         lagiKirim = false;
     }
-}
-  
+}  
 
 
 function updateJamLive(){
