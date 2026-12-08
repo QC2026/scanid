@@ -71,7 +71,7 @@ if ('serviceWorker' in navigator) {
   });
 }
   // AUTO HAPUS >  HARI 7- di INDEX (soale History di dalam Index)
-  (function(){
+  function(){
   try{
     let all = JSON.parse(localStorage.getItem('riwayat_scan')||'[]');
     let batas = Date.now() - (7*24*60*60*1000);
