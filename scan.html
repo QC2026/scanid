@@ -104,12 +104,7 @@ if ('serviceWorker' in navigator) {
         jam: `${parts.hour}:${parts.minute}:${parts.second}`
     };
 }
-     const parts = fmt.formatToParts(now).reduce((a,p)=>{a[p.type]=p.value; return a;},{});
-  const tgl_id = `${parts.day}/${parts.month}/${parts.year}`;
-  const jam = `${parts.hour}:${parts.minute}:${parts.second}`.replace(/\./g,':').replace(/;/g,':');
-  const full_display = `${tgl_id} ${jam} WIB`;
-  return { tgl_id: tgl_id, jam: jam, full_display: full_display, iso: now.toISOString(), milis: now.getTime() };
-}
+     
 function hitungBDL(id){if(!id)return 0;try{let all=JSON.parse(localStorage.getItem('riwayat')||'[]');let todayID=new Date().toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'});return all.filter(d=>{let w=(d.waktu||'')+' '+(d.TGL_CLIENT||'');return w.includes(todayID)&&(d.ID_BDL||'').toUpperCase()==id.toUpperCase()}).length}catch(e){return 0}}
 let lastScan="";let lastTime=0;
 function cegahDoubleScan(v){let now=Date.now();if(v===lastScan&&(now-lastTime)<3000)return"Sabar,ojo di scan dobel!";lastScan=v;lastTime=now;return""}
