@@ -342,7 +342,7 @@ async function kirimSatu(kirim) {
       localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
       localStorage.setItem('riwayat', JSON.stringify(allRiwayat));  
           
-          await new Promise(r => setTimeout(r, 500));
+          await new Promise(r => setTimeout(r, 800));
         }
            if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
             alert('✅ TERKIRIM KE SHEET ' + TYPE);
@@ -368,8 +368,8 @@ renderSteps();
 startCam();
 </script>
 <script>
-// AUTO UPDATE V57- PKJ AUTO UPDATE
-var VERSI_SERVER = "57";
+// AUTO UPDATE V58- PKJ AUTO UPDATE
+var VERSI_SERVER = "58";
 var VERSI_HP = localStorage.getItem("VERSI_APP");
 if(VERSI_HP !== VERSI_SERVER){
   localStorage.setItem("VERSI_APP", VERSI_SERVER);
@@ -377,7 +377,7 @@ if(VERSI_HP !== VERSI_SERVER){
 }
 </script>
   <script>
-// AUTO BERSIH + SINKRON RIWAYAT V57
+// AUTO BERSIH + SINKRON RIWAYAT V58
     
 try {
   let a = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
