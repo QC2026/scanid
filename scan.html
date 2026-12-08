@@ -340,23 +340,18 @@ async function prosesScan() {
 
             jumlahTerkirim++;
 
+            
             // Update status di localStorage menjadi 'Terkirim'
-            let idx = allRiwayat.findIndex(d => d.QR_BAK == k.QR_BAK);
-            if (idx !== -1) {
-                allRiwayat[idx].status = 'Terkirim';
-                allRiwayat[idx].ts = Date.now();
-            } else {
-                allRiwayat.push({
-                    QR_BAK: k.QR_BAK,
-                    QR_DEPAN: k.QR_DEPAN || '',
-                    nama: k.nama || k.QR_BAK,
-                    status: 'Terkirim',
-                    ts: Date.now()
-                });
-            }
-            localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
-            localStorage.setItem('riwayat', JSON.stringify(allRiwayat));  
-          
+        let idx = allRiwayat.findIndex(d => d.QR_BAK == k.QR_BAK);
+        let tglHariIni = getWIBDateTime().tgl_id;
+        if (idx !== -1) {
+        allRiwayat[idx].status = 'Terkirim';
+        allRiwayat[idx].ts = Date.now();
+        allRiwayat[idx].ID_BDL = k.ID_BDL || k.QR_BAK;
+        allRiwayat[idx].TANGGAL = tglHariIni;
+
+        localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
+        localStorage.setItem('riwayat', JSON.stringify(allRiwayat));        
             // Beri jeda 1.2 detik agar Google Sheet sempat menyimpan baris sebelumnya
             if (i < totalData - 1) {
                 await new Promise(r => setTimeout(r, 1200));
@@ -393,8 +388,8 @@ renderSteps();
 startCam();
 </script>
 <script>
-// AUTO UPDATE V57- PKJ AUTO UPDATE
-var VERSI_SERVER = "57";
+// AUTO UPDATE V58- PKJ AUTO UPDATE
+var VERSI_SERVER = "58";
 var VERSI_HP = localStorage.getItem("VERSI_APP");
 if(VERSI_HP !== VERSI_SERVER){
   localStorage.setItem("VERSI_APP", VERSI_SERVER);
@@ -402,7 +397,7 @@ if(VERSI_HP !== VERSI_SERVER){
 }
 </script>
   <script>
-// AUTO BERSIH + SINKRON RIWAYAT V57
+// AUTO BERSIH + SINKRON RIWAYAT V58
     
 try {
   let a = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
