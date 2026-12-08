@@ -309,7 +309,7 @@ async function kirimSatu(kirim) {
     } catch (e) {
         percobaan = 0;
         if (statusEl) statusEl.innerText = "❌ GAGAL";
-        alert("❌ GAGAL MASUK SHEET:\n" + e.message + \n"QR: + (kirim.QR_BAK||","));
+        alert("❌ GAGAL MASUK SHEET:\n" + e.message + "\nQR: " + (kirim.QR_BAK||""));
         return false;
     }
 }
