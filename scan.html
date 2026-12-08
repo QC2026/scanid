@@ -296,22 +296,25 @@ async function kirimSatu(kirim) {
     try {
     data = JSON.parse(teksAsli);
     } catch (errJson) {
-      // Google kadang balas HTML redirect, tapi data ws masuk
-    // Anggap sukses nek response ok
     if (response.ok) {
         if (statusEl) statusEl.innerText = "✅ TERKIRIM";
         percobaan = 0;
         return true;
     }
     throw new Error("Server tidak membalas JSON. Balasan: " + teksAsli.substring(0, 100));
-}  
+    }
+              console.log("Balasan KMS:", data);
+        if (statusEl) statusEl.innerText = "✅ TERKIRIM";
+        percobaan = 0;
+        return true;
+
           } catch (e) {
         percobaan = 0;
         if (statusEl) statusEl.innerText = "❌ GAGAL";
         console.log("Gagal:", e.message);
         return false;
     }
-}
+  }
 
 async function prosesScan() {
     if (lagiKirim) return;
