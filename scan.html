@@ -309,7 +309,7 @@ async function kirimSatu(kirim) {
     } catch (e) {
         percobaan = 0;
         if (statusEl) statusEl.innerText = "❌ GAGAL";
-        alert("❌ GAGAL MASUK SHEET:\n" + e.message + "\n\nData dikirim:\n" + JSON.stringify(kirim));
+        alert("❌ GAGAL MASUK SHEET:\n" + e.message + \n"QR: + (kirim.QR_BAK||","));
         return false;
     }
 }
@@ -354,7 +354,6 @@ async function prosesScan() {
 
         if (semuaSukses) {
             if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
-            alert('✅ TERKIRIM KE SHEET ' + TYPE);
             location.href = 'index.html';
         }
     } catch (err) {
