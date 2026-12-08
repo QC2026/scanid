@@ -88,7 +88,7 @@ if ('serviceWorker' in navigator) {
       localStorage.setItem('riwayat', JSON.stringify(baru));
     }
   }catch(e){}
-})();
+
 function getWIBDateTime(){
   const now = new Date();
   const fmt = new Intl.DateTimeFormat('en-GB', {
