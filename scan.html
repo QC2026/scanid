@@ -103,12 +103,6 @@ if ('serviceWorker' in navigator) {
         tgl_id: `${parts.day}/${parts.month}/${parts.year}`,
         jam: `${parts.hour}:${parts.minute}:${parts.second}`
     };
-}        
-    } catch (err) {
-        if (statusEl) statusEl.innerText = "⏳ Coba kirim ulang ya";
-    } finally {
-        lagiKirim = false;
-    }
 }
      const parts = fmt.formatToParts(now).reduce((a,p)=>{a[p.type]=p.value; return a;},{});
   const tgl_id = `${parts.day}/${parts.month}/${parts.year}`;
