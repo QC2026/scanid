@@ -293,23 +293,22 @@ async function kirimSatu(kirim) {
         let teksAsli = await response.text();
         
         let data;
-        try {
-            data = JSON.parse(teksAsli);
-        } catch (errJson) {
-            throw new Error("Server tidak membalas JSON. Balasan: " + teksAsli.substring(0, 100));
-        }
-        
-        if (!data.ok) {
-            throw new Error(data.msg || "Ditolak oleh Google Sheet");
-        }
-
+    try {
+    data = JSON.parse(teksAsli);
+    } catch (errJson) {
+      // Google kadang balas HTML redirect, tapi data ws masuk
+    // Anggap sukses nek response ok
+    if (response.ok) {
         if (statusEl) statusEl.innerText = "✅ TERKIRIM";
         percobaan = 0;
         return true;
-    } catch (e) {
+    }
+    throw new Error("Server tidak membalas JSON. Balasan: " + teksAsli.substring(0, 100));
+}  
+          } catch (e) {
         percobaan = 0;
         if (statusEl) statusEl.innerText = "❌ GAGAL";
-        alert("❌ GAGAL MASUK SHEET:\n" + e.message + "\nQR: " + (kirim.QR_BAK||""));
+        console.log("Gagal:", e.message);
         return false;
     }
 }
