@@ -284,28 +284,36 @@ try {
   
 } // <-- TUTUP autoSave di sini!
 async function kirimSatu(kirim) {
-    percobaan++;
-    try {
-        let url = GOOGLE_URL + '?' + new URLSearchParams(kirim).toString();
-        if (statusEl) statusEl.innerText = "⏳ MENGIRIM (" + percobaan + "x)...";
-        
-        let response = await fetch(url, { method: 'GET' });
-        let data = await response.json();
-        
-        if (!data.ok) {
-            throw new Error(data.msg || "Gagal masuk ke Google Sheet");
-        }
+    let maksimalCoba = 3; // Coba ulang maksimal 3x jika jaringan/sheet sibuk
+    
+    for (let coba = 1; coba <= maksimalCoba; coba++) {
+        try {
+            let url = GOOGLE_URL + '?' + new URLSearchParams(kirim).toString();
+            if (statusEl) statusEl.innerText = `⏳ MENGIRIM (${coba}/${maksimalCoba})...`;
+            
+            let response = await fetch(url, { method: 'GET' });
+            let data = await response.json();
+            
+            if (!data.ok) {
+                throw new Error(data.msg || "Gagal masuk ke Google Sheet");
+            }
 
-        if (statusEl) statusEl.innerText = "✅ TERKIRIM";
-        percobaan = 0;
-        return true;
-    } catch (e) {
-        percobaan = 0;
-        if (statusEl) statusEl.innerText = "❌ GAGAL KIRIM ke sheet";
-        return false;
+            if (statusEl) statusEl.innerText = "✅ TERKIRIM";
+            return true; // Berhasil, keluar dari fungsi
+        } catch (e) {
+            console.warn(`Percobaan ke-${coba} gagal untuk ${kirim.QR_BAK}:`, e);
+            if (coba < maksimalCoba) {
+                // Tunggu 1.5 detik sebelum mencoba ulang data yang sama
+                await new Promise(r => setTimeout(r, 1500));
+            }
+        }
     }
-  }
-    async function prosesScan() {
+    
+    if (statusEl) statusEl.innerText = "❌ GAGAL KIRIM ke sheet";
+    return false; // Tetap gagal setelah 3x percobaan
+}
+
+async function prosesScan() {
     if (lagiKirim) return;
     if (!daftarKirim || daftarKirim.length === 0) return;
     if (!GOOGLE_URL || GOOGLE_URL.includes("PASTE")) { 
@@ -314,43 +322,60 @@ async function kirimSatu(kirim) {
     }
     
     lagiKirim = true;
-    let semuaSukses = true;
-      try {
+    let jumlahTerkirim = 0;
+    let totalData = daftarKirim.length;
+
+    try {
         let allRiwayat = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
 
-        for (let k of daftarKirim) {
+        for (let i = 0; i < totalData; i++) {
+            let k = daftarKirim[i];
+            if (statusEl) statusEl.innerText = `⏳ MENGIRIM DATA ${i + 1} DARI ${totalData}...`;
+
             let ok = await kirimSatu(k);
             if (!ok) {
-                semuaSukses = false;
-                break;
+                // Jika setelah 3x percobaan tetap gagal, hentikan proses
+                break; 
             }
-            // Update status di localStorage menjadi 'Terkirim' agar muncul di riwayat
-           let idx = allRiwayat.findIndex(d => d.QR_BAK == k.QR_BAK);
-          if (idx !== -1) {
-          allRiwayat[idx].status = 'Terkirim';
-          allRiwayat[idx].ts = Date.now();
-      } else {
-      // KALAU BELUM ADA, SIMPAN SEKARANG
-          allRiwayat.push({
-          QR_BAK: k.QR_BAK,
-          QR_DEPAN: k.QR_DEPAN || '',
-          nama: k.nama || k.QR_BAK,
-          status: 'Terkirim',
-          ts: Date.now()
-        });
-    }
-      localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
-      localStorage.setItem('riwayat', JSON.stringify(allRiwayat));  
+
+            jumlahTerkirim++;
+
+            // Update status di localStorage menjadi 'Terkirim'
+            let idx = allRiwayat.findIndex(d => d.QR_BAK == k.QR_BAK);
+            if (idx !== -1) {
+                allRiwayat[idx].status = 'Terkirim';
+                allRiwayat[idx].ts = Date.now();
+            } else {
+                allRiwayat.push({
+                    QR_BAK: k.QR_BAK,
+                    QR_DEPAN: k.QR_DEPAN || '',
+                    nama: k.nama || k.QR_BAK,
+                    status: 'Terkirim',
+                    ts: Date.now()
+                });
+            }
+            localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
+            localStorage.setItem('riwayat', JSON.stringify(allRiwayat));  
           
-          await new Promise(r => setTimeout(r, 500));
+            // Beri jeda 1.2 detik agar Google Sheet sempat menyimpan baris sebelumnya
+            if (i < totalData - 1) {
+                await new Promise(r => setTimeout(r, 1200));
+            }
         }
-           if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
-            alert('✅ TERKIRIM KE SHEET ' + TYPE);
+
+        // CEK APAKAH SEMUA DATA BENAR-BENAR TERKIRIM
+        if (jumlahTerkirim === totalData) {
+            if (statusEl) statusEl.innerText = "✅ SEMUA TERKIRIM KE SHEET " + TYPE;
+            alert(`✅ BERHASIL! Semua (${jumlahTerkirim}/${totalData}) data terkirim ke sheet ${TYPE}`);
             location.href = 'index.html';
+        } else {
+            if (statusEl) statusEl.innerText = `⚠️ HANYA ${jumlahTerkirim} DARI ${totalData} TERKIRIM`;
+            alert(`⚠️ PERINGATAN: Hanya ${jumlahTerkirim} dari ${totalData} data yang masuk ke sheet. Cek koneksi internet lalu kirim ulang sisa data.`);
+        }
         
-      } catch (err) {
-          alert("❌ Terjadi kesalahan: " + err.message);
-      } finally {
+    } catch (err) {
+        alert("❌ Terjadi kesalahan: " + err.message);
+    } finally {
         lagiKirim = false;
     }
 }
