@@ -326,15 +326,31 @@ async function prosesScan() {
     
     lagiKirim = true;
     let semuaSukses = true;
+    let gagalList = [];
     try {
         let allRiwayat = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
 
-        for (let k of daftarKirim) {
-            let ok = await kirimSatu(k);
+        for (let i = 0; i < daftarKirim.length; i++) {
+            let k = daftarKirim[i];
+            
+            if (statusEl) statusEl.innerText = "⏳ MENGIRIM " + (i+1) + "/" + daftarKirim.length + " ...";
+
+            // COBA 3x, OJO LANGSUNG NYERAH!
+            let ok = false;
+            for (let coba = 1; coba <= 3; coba++) {
+                ok = await kirimSatu(k);
+                if (ok) break;
+                // Nek gagal, ngenteni 2 detik, coba neh
+                await new Promise(r => setTimeout(r, 2000));
+            }
+
             if (!ok) {
                 semuaSukses = false;
-                break;
+                gagalList.push(k.QR_BAK);
+                // OJO BREAK! LANJUT KE DATA BERIKUT E!
+                continue;
             }
+
             let idx = allRiwayat.findIndex(d => d.QR_BAK == k.QR_BAK);
             if (idx !== -1) {
                 allRiwayat[idx].status = 'Terkirim';
@@ -351,20 +367,30 @@ async function prosesScan() {
             localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
             localStorage.setItem('riwayat', JSON.stringify(allRiwayat));  
             
-            await new Promise(r => setTimeout(r, 1200));
+            // JEDA DITAMBAH DADI 2500ms = 2.5 DETIK!
+            // 1200 kui kecepeten kanggo Sheet + Index!
+            // Nek isih ono sing ilang, ganti dadi 3500
+            if (i < daftarKirim.length - 1) {
+                await new Promise(r => setTimeout(r, 2500));
+            }
         }
 
         if (semuaSukses) {
-            if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
+            if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE + " - NGENTENI INDEX...";
+            // OJO LANGSUNG PINDAH! ENTONI 2 DETIK BEN SHEET RAMPUNG NULIS!
+            await new Promise(r => setTimeout(r, 2000));
             location.href = 'index.html';
+        } else {
+            // Nek ono sing gagal, OJO PINDAH! Ben iso dikirim ulang!
+            alert("⚠️ Ono " + gagalList.length + " sing gagal: " + gagalList.join(", ") + "\n\nMonggo pencet KIRIM neh!");
+            if (statusEl) statusEl.innerText = "⚠️ " + gagalList.length + " GAGAL, COBA KIRIM lagi";
         }
     } catch (err) {
         alert("❌ Terjadi kesalahan: " + err.message);
     } finally {
         lagiKirim = false;
     }
-}
-  
+}  
 
 
 function updateJamLive(){
