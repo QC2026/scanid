@@ -351,7 +351,7 @@ async function prosesScan() {
             localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
             localStorage.setItem('riwayat', JSON.stringify(allRiwayat));  
             
-            await new Promise(r => setTimeout(r, 800));
+            await new Promise(r => setTimeout(r, 1200));
         }
 
         if (semuaSukses) {
@@ -378,8 +378,8 @@ renderSteps();
 startCam();
 </script>
 <script>
-// AUTO UPDATE V59- PKJ AUTO UPDATE
-var VERSI_SERVER = "59";
+// AUTO UPDATE V60- PKJ AUTO UPDATE
+var VERSI_SERVER = "60";
 var VERSI_HP = localStorage.getItem("VERSI_APP");
 if(VERSI_HP !== VERSI_SERVER){
   localStorage.setItem("VERSI_APP", VERSI_SERVER);
@@ -387,7 +387,7 @@ if(VERSI_HP !== VERSI_SERVER){
 }
 </script>
   <script>
-// AUTO BERSIH + SINKRON RIWAYAT V59
+// AUTO BERSIH + SINKRON RIWAYAT V60
     
 try {
   let a = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
