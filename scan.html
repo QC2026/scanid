@@ -376,7 +376,7 @@ async function prosesScan() {
         }
 
         if (semuaSukses) {
-            if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE + " - NGENTENI INDEX...";
+            if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE ;
             // OJO LANGSUNG PINDAH! ENTONI 2 DETIK BEN SHEET RAMPUNG NULIS!
             await new Promise(r => setTimeout(r, 2000));
             location.href = 'index.html';
