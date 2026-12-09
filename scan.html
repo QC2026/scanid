@@ -376,15 +376,23 @@ async function prosesScan() {
         }
 
         if (semuaSukses) {
-            if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE ;
-            // OJO LANGSUNG PINDAH! ENTONI 2 DETIK BEN SHEET RAMPUNG NULIS!
-            await new Promise(r => setTimeout(r, 2000));
-            location.href = 'index.html';
-        } else {
-            // Nek ono sing gagal, OJO PINDAH! Ben iso dikirim ulang!
-            alert("⚠️ Ono " + gagalList.length + " sing gagal: " + gagalList.join(", ") + "\n\nMonggo pencet KIRIM neh!");
-            if (statusEl) statusEl.innerText = "⚠️ " + gagalList.length + " GAGAL, COBA KIRIM lagi";
-        }
+    if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
+    await new Promise(r => setTimeout(r, 2000));
+    location.href = 'index.html';
+    } else {
+    // SING GAGAL DISIMPEN, OJO DIBUSAK
+    let sisaGagal = daftarKirim.filter(k => gagalList.includes(k.QR_BAK));
+    localStorage.setItem('antrian_gagal', JSON.stringify(sisaGagal));
+
+    if (statusEl) statusEl.innerText = "⚠️ TERKIRIM " + (daftarKirim.length - gagalList.length) + "/" + daftarKirim.length + ", " + gagalList.length + " OTOMATIS DIKIRIM MENEH...";
+    
+    // OTOMATIS COBA MENEH DEWE, ORA USAH PENCET OPO-OPO
+    await new Promise(r => setTimeout(r, 3000));
+    // Ganti daftarKirim dadi mung sing gagal tok ben ora dobel kirim
+    daftarKirim = sisaGagal;
+        lagiKirim = false; // <--- IKI  WAJIB ONO
+    prosesScan();
+  }
     } catch (err) {
         alert("❌ Terjadi kesalahan: " + err.message);
     } finally {
