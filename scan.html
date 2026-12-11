@@ -284,37 +284,40 @@ try {
 } // TUTUP SAVE
 
   async function kirimSatu(kirim) {
-    percobaan++;
     try {
+        // Tambahi _t ben ora kena cache Google
+        kirim._t = Date.now() + "_" + Math.random();
         let url = GOOGLE_URL + '?' + new URLSearchParams(kirim).toString();
-        if (statusEl) statusEl.innerText = "⏳ MENGIRIM (" + percobaan + "x)...";
         
-        let response = await fetch(url, { method: 'GET' });
+        if (statusEl) statusEl.innerText = "⏳ MENGIRIM...";
+        
+        let response = await fetch(url, { method: 'GET', cache: 'no-store' });
         let teksAsli = await response.text();
         
         let data;
-    try {
-    data = JSON.parse(teksAsli);
-    } catch (errJson) {
-    if (response.ok) {
-        if (statusEl) statusEl.innerText = "✅ TERKIRIM";
-        percobaan = 0;
-        return true;
-    }
-    throw new Error("Server tidak membalas JSON. Balasan: " + teksAsli.substring(0, 100));
-    }
-              console.log("Balasan KMS:", data);
-        if (statusEl) statusEl.innerText = "✅ TERKIRIM";
-        percobaan = 0;
-        return true;
+        try {
+            data = JSON.parse(teksAsli);
+        } catch (e) {
+            // NEK DUDU JSON = GAGAL, OJO DIANGGAP SUKSES!
+            console.log("Balasan dudu JSON:", teksAsli.substring(0, 200));
+            return false;
+        }
 
-          } catch (e) {
-        percobaan = 0;
-        if (statusEl) statusEl.innerText = "❌ GAGAL";
-        console.log("Gagal:", e.message);
+        // WAJIB CEK data.sukses / data.status soko server!
+        // Nek server ora ngomong OK, berarti GAGAL
+        if (data.sukses === true || data.status === "OK" || data.result === "success") {
+            if (statusEl) statusEl.innerText = "✅ TERKIRIM";
+            return true;
+        } else {
+            console.log("Server nolak:", data);
+            return false;
+        }
+
+    } catch (e) {
+        console.log("Gagal fetch:", e.message);
         return false;
     }
-  }
+}
 
 async function prosesScan() {
     if (lagiKirim) return;
