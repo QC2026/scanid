@@ -282,39 +282,59 @@ try {
   }
     prosesScan();
 } // TUTUP SAVE
+  
+  // 1. Fungsi kirimSatu dengan batas waktu (Timeout 8 detik)
+async function kirimSatu(kirim) {
+    // Nek HP jelas-jelas offline, langsung batalno tanpa nunggu
+    if (!navigator.onLine) return false;
 
-  async function kirimSatu(kirim) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000); // Maksimal ngenteni 8 detik
+
     try {
-        // Tambahi _t ben ora kena cache Google
         kirim._t = Date.now() + "_" + Math.random();
         let url = GOOGLE_URL + '?' + new URLSearchParams(kirim).toString();
         
         if (statusEl) statusEl.innerText = "⏳ MENGIRIM...";
         
-        let response = await fetch(url, { method: 'GET', cache: 'no-store' });
+        let response = await fetch(url, { 
+            method: 'GET', 
+            cache: 'no-store',
+            signal: controller.signal 
+        });
+        clearTimeout(timeoutId);
+
         let teksAsli = await response.text();
         let data = JSON.parse(teksAsli);
 
-        // Gabung kabeh kemungkinan respon sukses soko server dadi siji
         if (data.ok === true || data.sukses === true || data.status === "OK" || data.result === "success") {
             if (statusEl) statusEl.innerText = "✅ TERKIRIM";
             return true;
         } else {
             console.log("Server nolak:", data.msg || data);
-            return false; // Ben dicoba meneh nang prosesScan
+            return false;
         }
     } catch (e) {
-        console.log("Gagal fetch / Respon dudu JSON:", e.message);
+        clearTimeout(timeoutId);
+        console.log("Gagal fetch / Timeout / Offline:", e.message);
         return false;
     }
 }
 
-// Tambahi parameter putaran = 1 ben ora muter selawase nek server mati
+// 2. Fungsi utama prosesScan sing pinter deteksi offline
 async function prosesScan(putaran = 1) {
     if (lagiKirim) return;
     if (!daftarKirim || daftarKirim.length === 0) return;
     if (!GOOGLE_URL || GOOGLE_URL.includes("PASTE")) {
         alert("❌ GOOGLE_URL belum diisi!");
+        return;
+    }
+
+    // CEK OFFLINE NANG NGAREP: Ojo buang-buang wektu nek pancen ora ono sinyal
+    if (!navigator.onLine) {
+        simpanKeAntrianOffline(daftarKirim);
+        if (statusEl) statusEl.innerText = "📴 OFFLINE: " + daftarKirim.length + " data disimpen nang HP. Bakal dikirim otomatis nek sinyal urip.";
+        daftarKirim = []; // Kosongke antrian aktif ben ora dobel
         return;
     }
 
@@ -328,21 +348,31 @@ async function prosesScan(putaran = 1) {
 
         for (let i = 0; i < daftarKirim.length; i++) {
             let k = daftarKirim[i];
+
+            // Nek nang tengah jalan ujug-ujug sinyal ilang, langsung mandeg & simpen sisane!
+            if (!navigator.onLine) {
+                semuaSukses = false;
+                // Lebokno data iki lan sisa data sakwise nang gagalList
+                for (let j = i; j < daftarKirim.length; j++) {
+                    gagalList.push(daftarKirim[j].QR_BAK);
+                }
+                break; 
+            }
+
             if (statusEl) statusEl.innerText = "⏳ MENGIRIM " + (i + 1) + "/" + daftarKirim.length + " ...";
 
-            // COBA 3x, OJO LANGSUNG NYERAH!
             let ok = false;
             for (let coba = 1; coba <= 3; coba++) {
+                if (!navigator.onLine) break; // Mandeg nyoba nek offline
                 ok = await kirimSatu(k);
                 if (ok) break;
-                // Nek gagal, ngenteni 2 detik, coba neh
                 await new Promise(r => setTimeout(r, 2000));
             }
 
             if (!ok) {
                 semuaSukses = false;
                 gagalList.push(k.QR_BAK);
-                continue; // OJO BREAK! LANJUT KE DATA BERIKUT E!
+                continue;
             }
 
             let idx = allRiwayat.findIndex(d => d.QR_BAK == k.QR_BAK);
@@ -362,41 +392,73 @@ async function prosesScan(putaran = 1) {
             localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
             localStorage.setItem('riwayat', JSON.stringify(allRiwayat));
 
-            // JEDA 2.5 DETIK
             if (i < daftarKirim.length - 1) {
                 await new Promise(r => setTimeout(r, 2500));
             }
         }
 
         if (semuaSukses) {
-            localStorage.removeItem('antrian_gagal'); // Resiki antrian gagal nek wis sukses kabeh
+            localStorage.removeItem('antrian_gagal');
+            daftarKirim = [];
             if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
             await new Promise(r => setTimeout(r, 2000));
             location.href = 'index.html';
         } else {
             let sisaGagal = daftarKirim.filter(k => gagalList.includes(k.QR_BAK));
-            localStorage.setItem('antrian_gagal', JSON.stringify(sisaGagal));
+            simpanKeAntrianOffline(sisaGagal);
 
-            // Watesi maksimal 3 putaran otomatis (total 3 x 3 = 9x percobaan per item)
-            if (putaran < 3) {
-                if (statusEl) statusEl.innerText = "⚠️ TERKIRIM " + (daftarKirim.length - gagalList.length) + "/" + daftarKirim.length + ", " + gagalList.length + " OTOMATIS DIKIRIM LAGI (Putaran " + (putaran + 1) + ")...";
+            if (!navigator.onLine) {
+                if (statusEl) statusEl.innerText = "📴 SINYAL ILANG: " + sisaGagal.length + " data disimpen, otomatis dikirim nek online meneh.";
+                daftarKirim = [];
+            } else if (putaran < 3) {
+                if (statusEl) statusEl.innerText = "⚠️ TERKIRIM " + (daftarKirim.length - gagalList.length) + "/" + daftarKirim.length + ", " + gagalList.length + " OTOMATIS DIKIRIM MENEH...";
                 await new Promise(r => setTimeout(r, 3000));
                 daftarKirim = sisaGagal;
                 perluUlangOtomatis = true;
             } else {
-                if (statusEl) statusEl.innerText = "❌ GAGAL KIRIM " + gagalList.length + " DATA. Cek sinyal/server, data disimpan di HP.";
+                if (statusEl) statusEl.innerText = "❌ GAGAL KIRIM " + gagalList.length + " DATA. Wis disimpen nang HP.";
             }
         }
     } catch (err) {
         alert("❌ Terjadi kesalahan: " + err.message);
     } finally {
         lagiKirim = false;
-        // Jalanke ulang nang njaba blok try-finally ben status lagiKirim aman
         if (perluUlangOtomatis) {
             prosesScan(putaran + 1);
         }
     }
 }
+
+// 3. Fungsi pembantu kanggo nggabung antrian gagal ben ora ketumpuk/ilang
+function simpanKeAntrianOffline(dataBaru) {
+    let antrianLama = JSON.parse(localStorage.getItem('antrian_gagal') || '[]');
+    // Gabung lan cegah duplikat adhedhasar QR_BAK
+    dataBaru.forEach(item => {
+        if (!antrianLama.some(lama => lama.QR_BAK === item.QR_BAK)) {
+            antrianLama.push(item);
+        }
+    });
+    localStorage.setItem('antrian_gagal', JSON.stringify(antrianLama));
+}
+
+// 4. OTOMATIS KIRIM MENEH PAS SINYAL URIP (ONLINE)
+window.addEventListener('online', () => {
+    let tertunda = JSON.parse(localStorage.getItem('antrian_gagal') || '[]');
+    if (tertunda.length > 0 && !lagiKirim) {
+        if (statusEl) statusEl.innerText = "📶 ADA SINYAL! Ngirim " + tertunda.length + " data tertunda...";
+        daftarKirim = tertunda;
+        prosesScan(1);
+    }
+});
+
+// 5. CEK DATA TERTUNDA PAS HALAMAN PERTAMA KALI DIBUKA
+window.addEventListener('load', () => {
+    let tertunda = JSON.parse(localStorage.getItem('antrian_gagal') || '[]');
+    if (tertunda.length > 0 && navigator.onLine && !lagiKirim) {
+        daftarKirim = tertunda;
+        prosesScan(1);
+    }
+});
 
 
 function updateJamLive(){
