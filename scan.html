@@ -293,51 +293,42 @@ try {
         
         let response = await fetch(url, { method: 'GET', cache: 'no-store' });
         let teksAsli = await response.text();
-        
         let data = JSON.parse(teksAsli);
 
-      // WAJIB NGECEK OK SOKO SERVER!
-        if (data.ok === true) {
-        return true;
-        } else {
-          console.log("Server nolak:", data.msg);
-          return false; // Ben dicoba meneh 3x nang prosesScan
-          }
-
-        // WAJIB CEK data.sukses / data.status soko server!
-        // Nek server ora ngomong OK, berarti GAGAL
-        if (data.sukses === true || data.status === "OK" || data.result === "success") {
+        // Gabung kabeh kemungkinan respon sukses soko server dadi siji
+        if (data.ok === true || data.sukses === true || data.status === "OK" || data.result === "success") {
             if (statusEl) statusEl.innerText = "✅ TERKIRIM";
             return true;
         } else {
-            console.log("Server nolak:", data);
-            return false;
+            console.log("Server nolak:", data.msg || data);
+            return false; // Ben dicoba meneh nang prosesScan
         }
-
     } catch (e) {
-        console.log("Gagal fetch:", e.message);
+        console.log("Gagal fetch / Respon dudu JSON:", e.message);
         return false;
     }
 }
 
-async function prosesScan() {
+// Tambahi parameter putaran = 1 ben ora muter selawase nek server mati
+async function prosesScan(putaran = 1) {
     if (lagiKirim) return;
     if (!daftarKirim || daftarKirim.length === 0) return;
-    if (!GOOGLE_URL || GOOGLE_URL.includes("PASTE")) { 
-        alert("❌ GOOGLE_URL belum diisi!"); 
-        return; 
+    if (!GOOGLE_URL || GOOGLE_URL.includes("PASTE")) {
+        alert("❌ GOOGLE_URL belum diisi!");
+        return;
     }
-    
+
     lagiKirim = true;
     let semuaSukses = true;
     let gagalList = [];
+    let perluUlangOtomatis = false;
+
     try {
         let allRiwayat = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
 
         for (let i = 0; i < daftarKirim.length; i++) {
             let k = daftarKirim[i];
-            
-            if (statusEl) statusEl.innerText = "⏳ MENGIRIM " + (i+1) + "/" + daftarKirim.length + " ...";
+            if (statusEl) statusEl.innerText = "⏳ MENGIRIM " + (i + 1) + "/" + daftarKirim.length + " ...";
 
             // COBA 3x, OJO LANGSUNG NYERAH!
             let ok = false;
@@ -351,8 +342,7 @@ async function prosesScan() {
             if (!ok) {
                 semuaSukses = false;
                 gagalList.push(k.QR_BAK);
-                // OJO BREAK! LANJUT KE DATA BERIKUT E!
-                continue;
+                continue; // OJO BREAK! LANJUT KE DATA BERIKUT E!
             }
 
             let idx = allRiwayat.findIndex(d => d.QR_BAK == k.QR_BAK);
@@ -368,41 +358,45 @@ async function prosesScan() {
                     ts: Date.now()
                 });
             }
+
             localStorage.setItem('riwayat_scan', JSON.stringify(allRiwayat));
-            localStorage.setItem('riwayat', JSON.stringify(allRiwayat));  
-            
-            // JEDA DITAMBAH DADI 2500ms = 2.5 DETIK!
-            // 1200 kui kecepeten kanggo Sheet + Index!
-            // Nek isih ono sing ilang, ganti dadi 3500
+            localStorage.setItem('riwayat', JSON.stringify(allRiwayat));
+
+            // JEDA 2.5 DETIK
             if (i < daftarKirim.length - 1) {
                 await new Promise(r => setTimeout(r, 2500));
             }
         }
 
         if (semuaSukses) {
-    if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
-    await new Promise(r => setTimeout(r, 2000));
-    location.href = 'index.html';
-    } else {
-    // SING GAGAL DISIMPEN, OJO DIBUSAK
-    let sisaGagal = daftarKirim.filter(k => gagalList.includes(k.QR_BAK));
-    localStorage.setItem('antrian_gagal', JSON.stringify(sisaGagal));
+            localStorage.removeItem('antrian_gagal'); // Resiki antrian gagal nek wis sukses kabeh
+            if (statusEl) statusEl.innerText = "✅ TERKIRIM KE SHEET " + TYPE;
+            await new Promise(r => setTimeout(r, 2000));
+            location.href = 'index.html';
+        } else {
+            let sisaGagal = daftarKirim.filter(k => gagalList.includes(k.QR_BAK));
+            localStorage.setItem('antrian_gagal', JSON.stringify(sisaGagal));
 
-    if (statusEl) statusEl.innerText = "⚠️ TERKIRIM " + (daftarKirim.length - gagalList.length) + "/" + daftarKirim.length + ", " + gagalList.length + " OTOMATIS DIKIRIM MENEH...";
-    
-    // OTOMATIS COBA MENEH DEWE, ORA USAH PENCET OPO-OPO
-    await new Promise(r => setTimeout(r, 3000));
-    // Ganti daftarKirim dadi mung sing gagal tok ben ora dobel kirim
-    daftarKirim = sisaGagal;
-        lagiKirim = false; // <--- IKI  WAJIB ONO
-    prosesScan();
-  }
+            // Watesi maksimal 3 putaran otomatis (total 3 x 3 = 9x percobaan per item)
+            if (putaran < 3) {
+                if (statusEl) statusEl.innerText = "⚠️ TERKIRIM " + (daftarKirim.length - gagalList.length) + "/" + daftarKirim.length + ", " + gagalList.length + " OTOMATIS DIKIRIM LAGI (Putaran " + (putaran + 1) + ")...";
+                await new Promise(r => setTimeout(r, 3000));
+                daftarKirim = sisaGagal;
+                perluUlangOtomatis = true;
+            } else {
+                if (statusEl) statusEl.innerText = "❌ GAGAL KIRIM " + gagalList.length + " DATA. Cek sinyal/server, data disimpan di HP.";
+            }
+        }
     } catch (err) {
         alert("❌ Terjadi kesalahan: " + err.message);
     } finally {
         lagiKirim = false;
+        // Jalanke ulang nang njaba blok try-finally ben status lagiKirim aman
+        if (perluUlangOtomatis) {
+            prosesScan(putaran + 1);
+        }
     }
-}  
+}
 
 
 function updateJamLive(){
