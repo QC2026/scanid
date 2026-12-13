@@ -306,6 +306,12 @@ try {
 // 2. Fungsi utama prosesScan sing pinter deteksi offline
   // Ganti prosesScan lawas sing ngirim 1-1 karo iki:
 async function prosesScan() {
+    let allAwal = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
+    daftarKirim = daftarKirim.filter(k => {
+    let cari = allAwal.find(d => d.QR_BAK == k.QR_BAK);
+    return !cari || (cari.status !== 'Terkirim' && cari.status !== 'TERKIRIM');
+  });
+
   if (lagiKirim || !daftarKirim.length) return;
   if (!navigator.onLine) { simpanKeAntrianOffline(daftarKirim); return; }
 
@@ -329,6 +335,8 @@ async function prosesScan() {
       });
       localStorage.setItem('riwayat_scan', JSON.stringify(all));
       daftarKirim = [];
+      localStorage.removeItem('antrian_gagal'); // TAMBAHI INI BIAR GAK DI KIRIM ULANG
+
       setTimeout(() => location.href = 'index.html', 1500);
     } else {
       if (statusEl) statusEl.innerText = "❌ GAGAL: " + data.msg + " - Disimpen nang HP, coba meneh";
