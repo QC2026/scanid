@@ -285,42 +285,49 @@ try {
   
   // 1. Fungsi kirimSatu dengan batas waktu (Timeout 8 detik)
 async function kirimSatu(kirim) {
-    // Nek HP jelas-jelas offline, langsung batalno tanpa nunggu
-    if (!navigator.onLine) return false;
+  if (!navigator.onLine) return false;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
+  try {
+    // PASTIKKE TYPE e keisi, ojo ngandelke variabel global tok
+    let bagianFix = (typeof TYPE !== 'undefined' && TYPE) ? TYPE : (kirim.BAGIAN || kirim.TYPE || 'BALL');
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000); // Maksimal ngenteni 8 detik
+    let payload = {
+      QR_BAK: kirim.QR_BAK,
+      BAGIAN: bagianFix,
+      TYPE: bagianFix,
+      ID_BALL: kirim.ID_BALL || kirim.ID || '',
+      ID_BDL: kirim.ID_BDL || kirim.ID || '',
+      NO_BOX: kirim.NO_BOX || '',
+      _t: Date.now() + "_" + Math.random()
+    };
 
-    try {
-        kirim._t = Date.now() + "_" + Math.random();
-        let url = GOOGLE_URL + '?' + new URLSearchParams(kirim).toString();
-        
-        if (statusEl) statusEl.innerText = "⏳ MENGIRIM...";
-        
-        let response = await fetch(url, { 
-            method: 'GET', 
-            cache: 'no-store',
-            signal: controller.signal 
-        });
-        clearTimeout(timeoutId);
+    // GET, ojo POST - ben ora kena redirect 302 Google
+    let url = GOOGLE_URL + '?' + new URLSearchParams(payload).toString();
+    
+    if (statusEl) statusEl.innerText = "⏳ MENGIRIM...";
 
-        let teksAsli = await response.text();
-        let data = JSON.parse(teksAsli);
+    let response = await fetch(url, { 
+      method: 'GET', 
+      cache: 'no-store',
+      signal: controller.signal 
+    });
+    clearTimeout(timeoutId);
 
-        if (data.ok === true || data.sukses === true || data.status === "OK" || data.result === "success") {
-            if (statusEl) statusEl.innerText = "✅ TERKIRIM";
-            return true;
-        } else {
-            console.log("Server nolak:", data.msg || data);
-            return false;
-        }
-    } catch (e) {
-        clearTimeout(timeoutId);
-        console.log("Gagal fetch / Timeout / Offline:", e.message);
-        return false;
+    let teksAsli = await response.text();
+    let data = JSON.parse(teksAsli);
+
+    if (data.status === 'DUPLIKAT') {
+      console.log("DOBEL, ora mlebu meneh:", data.msg);
+      return true;
     }
+    return data.ok === true;
+  } catch (e) {
+    clearTimeout(timeoutId);
+    console.log("Gagal:", e.message);
+    return false;
+  }
 }
-
 // 2. Fungsi utama prosesScan sing pinter deteksi offline
 async function prosesScan(putaran = 1) {
     if (lagiKirim) return;
