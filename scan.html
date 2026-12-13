@@ -284,47 +284,22 @@ try {
 } // TUTUP SAVE
   
   // 1. Fungsi kirimSatu dengan batas waktu (Timeout 8 detik)
-async function kirimSatu(kirim) {
+  async function kirimSatu(kirim) {
   if (!navigator.onLine) return false;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
   try {
-    // PASTIKKE TYPE e keisi, ojo ngandelke variabel global tok
-    let bagianFix = (typeof TYPE !== 'undefined' && TYPE) ? TYPE : (kirim.BAGIAN || kirim.TYPE || 'BALL');
-
-    let payload = {
-      QR_BAK: kirim.QR_BAK,
-      BAGIAN: bagianFix,
-      TYPE: bagianFix,
-      ID_BALL: kirim.ID_BALL || kirim.ID || '',
-      ID_BDL: kirim.ID_BDL || kirim.ID || '',
-      NO_BOX: kirim.NO_BOX || '',
-      _t: Date.now() + "_" + Math.random()
-    };
-
-    // GET, ojo POST - ben ora kena redirect 302 Google
-    let url = GOOGLE_URL + '?' + new URLSearchParams(payload).toString();
-    
+    // KIRIM OPO ANANE, OJO DIGAWE PAYLOAD ANYAR
+    let url = GOOGLE_URL + '?' + new URLSearchParams(kirim).toString();
     if (statusEl) statusEl.innerText = "⏳ MENGIRIM...";
-
-    let response = await fetch(url, { 
-      method: 'GET', 
-      cache: 'no-store',
-      signal: controller.signal 
-    });
+    let response = await fetch(url, { method: 'GET', cache: 'no-store', signal: controller.signal });
     clearTimeout(timeoutId);
-
     let teksAsli = await response.text();
     let data = JSON.parse(teksAsli);
-
-    if (data.status === 'DUPLIKAT') {
-      console.log("DOBEL, ora mlebu meneh:", data.msg);
-      return true;
-    }
+    if (data.status === 'DUPLIKAT') return true;
     return data.ok === true;
   } catch (e) {
     clearTimeout(timeoutId);
-    console.log("Gagal:", e.message);
     return false;
   }
 }
