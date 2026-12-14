@@ -184,8 +184,8 @@ function hitungBDL(idBdl) {
 }
  
 async function autoSave(){
-  if(lagiKirim) return; // lagi ngirim, jangan ngirim neh
-  lagiKirim = true; // LANGSUNG DI-KUNCI
+ // if(lagiKirim) return; // lagi ngirim, jangan ngirim neh, garing di hapus supaya aktif
+  //lagiKirim = true; // LANGSUNG DI-KUNCI
 
   let bagian = localStorage.getItem('bagian') || TYPE;
   const wib = getWIBDateTime();
@@ -261,6 +261,7 @@ try {
 
   statusEl = document.getElementById('status');
   percobaan = 0;
+  lagiKirim = false;
   daftarKirim = [];
   if(TYPE=='BALL'){
     listBak.forEach(qr=>{
