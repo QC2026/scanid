@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qc-scan-v5-final';
+const CACHE_NAME = 'qc-scan-v6-final';
 const urlsToCache = [
   './index.html',
   './scan.html',
