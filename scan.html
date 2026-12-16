@@ -348,11 +348,28 @@ try {
       if (statusEl) statusEl.innerText = "✅ Terkirim ke Sheet";
       // Nek gagal, balekke meneh
       simpanKeAntrianOffline(singDikirim);
-    }
-  } catch (e) {
-    if (statusEl) statusEl.innerText = "📴 SINYAL LEMOT, disimpen nang HP...";
-    // Nek error, balekke meneh
-    simpanKeAntrianOffline(singDikirim);
+      if ('serviceWorker' in navigator && 'SyncManager' in window) {
+    navigator.serviceWorker.ready.then(sw => {
+      sw.sync.register('kirim-antrian');
+    });
+  }
+  // Ben tetep bali Index senajan gagal!
+  setTimeout(() => location.href = 'index.html', 1500);
+}
+    } catch (e) {
+  if (statusEl) statusEl.innerText = "📴 SINYAL LEMOT, disimpen nang HP...";
+  // Nek error, balekke meneh
+  simpanKeAntrianOffline(singDikirim);
+
+  // <-- TEMPELKE NENG KENE UGA MIN, NENG CATCH -->
+  if ('serviceWorker' in navigator && 'SyncManager' in window) {
+    navigator.serviceWorker.ready.then(sw => {
+      sw.sync.register('kirim-antrian');
+    });
+  }
+  // Ben tetep bali Index senajan error!
+  setTimeout(() => location.href = 'index.html', 1500);
+}
   } finally {
     lagiKirim = false;
   }
@@ -400,8 +417,8 @@ renderSteps();
 startCam();
 </script>
 <script>
-// AUTO UPDATE V64- PKJ AUTO UPDATE
-var VERSI_SERVER = "64";
+// AUTO UPDATE V66- PKJ AUTO UPDATE
+var VERSI_SERVER = "66";
 var VERSI_HP = localStorage.getItem("VERSI_APP");
 if(VERSI_HP !== VERSI_SERVER){
   localStorage.setItem("VERSI_APP", VERSI_SERVER);
@@ -409,7 +426,7 @@ if(VERSI_HP !== VERSI_SERVER){
 }
 </script>
   <script>
-// AUTO BERSIH + SINKRON RIWAYAT V64
+// AUTO BERSIH + SINKRON RIWAYAT V66
     
 try {
   let a = JSON.parse(localStorage.getItem('riwayat_scan') || '[]');
