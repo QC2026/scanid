@@ -70,11 +70,11 @@ if ('serviceWorker' in navigator) {
     };
   });
 }
-  // AUTO HAPUS >  HARI 7- di INDEX (soale History di dalam Index)
+  // AUTO HAPUS TIAP HARI  -di INDEX (soale History di dalam Index)
   function bersihkanRiwayat(){
   try{
     let all = JSON.parse(localStorage.getItem('riwayat_scan')||'[]');
-    let batas = Date.now() - (7*24*60*60*1000);
+    let batas = Date.now() - (1*24*60*60*1000);
     let baru = all.filter(d=>{
       let s = d.TANGGAL || '';
       if(!s) return true;
