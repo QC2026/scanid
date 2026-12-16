@@ -60,26 +60,83 @@ body{margin:0;background:#080808;color:#ffd700;font-family:sans-serif;padding:12
     localStorage.setItem('riwayat_scan',JSON.stringify(baru));
   }catch(e){}
 })(); 
+  // === PASTI KE-KIRIM ===
+function simpanAntrian(data){
+  let antri = JSON.parse(localStorage.getItem('antrian_gagal')||'[]');
+  if(!data._id) data._id = Date.now() + '_' + Math.random().toString(36).slice(2,7);
+  antri.push(data);
+  localStorage.setItem('antrian_gagal', JSON.stringify(antri));
+  kirimAntrian();
+}
+
+async function kirimAntrian(){
+  let antri = JSON.parse(localStorage.getItem('antrian_gagal')||'[]');
+  if(!antri.length) return;
+  if(window._lagiKirim) return;
+  window._lagiKirim = true;
+
+  let sisa = [];
+  for(let d of antri){
+    try{
+      let res = await fetch('URL_GOOGLE_SCRIPT_KAMU', {
+        method:'POST',
+        body: JSON.stringify(d)
+      });
+      let txt = await res.text();
+      if(txt.includes('OK') || txt.includes('sukses')){
+        // SUKSES, OJO DI-BALIKKE NANG SISA
+      } else {
+        sisa.push(d);
+      }
+    }catch(e){
+      sisa.push(d); // GAGAL, TETEP DI-SIMPEN
+    }
+  }
+  localStorage.setItem('antrian_gagal', JSON.stringify(sisa));
+  window._lagiKirim = false;
+  console.log('Sisa antrian:', sisa.length);
+}
+
+// COBA KIRIM OTOMATIS
+setInterval(kirimAntrian, 30000); // tiap 30 detik
+window.addEventListener('online', kirimAntrian);
+window.addEventListener('load', kirimAntrian);
   function go(t){localStorage.setItem('scan_type',t);location.href='scan.html';}
 function keluarApp(){ if(confirm('Yakin mau keluar?')){ try{webintoapp.closeApp();return;}catch(e){} try{Android.closeApp();return;}catch(e){} try{window.close();}catch(e){} } }
 const URL_GAS="https://script.google.com/macros/s/AKfycbwWKvzZzK6Qz9NAWzV43PQIi5URF46WE0ARTuryyXGhJDk-tTmqKXdkcUrXENx6CDweyw/exec";
-async function autoSync(){
-  let all=JSON.parse(localStorage.getItem('riwayat')||localStorage.getItem('riwayat_scan')||'[]');
-  let gagal=all.filter(d=>d.status!='sukses');
-  let el=document.getElementById('syncStatus');
-  if(!navigator.onLine){ el.innerHTML='📴 OFFLINE - '+all.length+' data disimpan lokal'; el.style.color='yellow'; return; }
-  if(gagal.length==0){ el.innerHTML='✅ ONLINE - '+all.length+' data sudah terkirim'; el.style.color='#0f0'; return; }
-  el.innerHTML='📶 ONLINE - Auto kirim '+gagal.length+' data...'; el.style.color='gold';
-  for(let d of all){ if(d.status=='sukses') continue; try{ await fetch(URL_GAS,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(d),mode:'no-cors'}); d.status='sukses'; }catch(e){} }
-  localStorage.setItem('riwayat',JSON.stringify(all)); localStorage.setItem('riwayat_scan',JSON.stringify(all));
-  el.innerHTML='✅ Selesai kirim '+gagal.length+' data - ONLINE';
+</script>
+  async function autoSync(){
+  let antri = JSON.parse(localStorage.getItem('antrian_gagal')||'[]');
+  let el = document.getElementById('syncStatus');
+  if(!navigator.onLine){
+    if(el) el.innerHTML = '📴 OFFLINE - '+antri.length+' data antri';
+    return;
+  }
+  if(antri.length==0){
+    if(el) el.innerHTML = '✅ ONLINE - Semua sudah terkirim';
+    return;
+  }
+  if(el) el.innerHTML = '📶 ONLINE - Auto kirim '+antri.length+' data...';
+  
+  let sisa = [];
+  for(let d of antri){
+    try{
+      await fetch(URL_GAS,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(d),mode:'no-cors'});
+      // mode no-cors ora iso cek sukses, dadi anggep sukses nek ora error
+      // tapi ojo langsung hapus nek ragu, cek nang sheet
+    }catch(e){
+      sisa.push(d);
+    }
+  }
+  // Nek pake no-cors, kita anggep sukses kabeh nek ora error
+  localStorage.setItem('antrian_gagal', JSON.stringify(sisa));
+  if(el) el.innerHTML = '✅ Selesai kirim '+antri.length+' data - ONLINE';
 }
 window.addEventListener('online', autoSync);
 window.addEventListener('load', autoSync);
 setInterval(autoSync, 15000);
-</script>
   <script>
-// AUTO UPDATE V64  async function kirimSatu(kirim){
+// AUTO UPDATE V65  async function kirimSatu(kirim){
     percobaan++;
     if(statusEl) statusEl.innerText = "⏳ MENGIRIM ("+percobaan+"x)... " + wib.full_display;
     try{
@@ -96,8 +153,8 @@ setInterval(autoSync, 15000);
       return kirimSatu(kirim);
     }
   }
- // AUTO UPDATE V63- PKJ AUTO UPDATE
-var VERSI_SERVER = "64";
+ // AUTO UPDATE V65- PKJ AUTO UPDATE
+var VERSI_SERVER = "65";
 var VERSI_HP = localStorage.getItem("VERSI_APP");
 if(VERSI_HP !== VERSI_SERVER){
   localStorage.setItem("VERSI_APP", VERSI_SERVER);
