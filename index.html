@@ -105,6 +105,7 @@ window.addEventListener('load', kirimAntrian);
 function keluarApp(){ if(confirm('Yakin mau keluar?')){ try{webintoapp.closeApp();return;}catch(e){} try{Android.closeApp();return;}catch(e){} try{window.close();}catch(e){} } }
 const URL_GAS="https://script.google.com/macros/s/AKfycbwWKvzZzK6Qz9NAWzV43PQIi5URF46WE0ARTuryyXGhJDk-tTmqKXdkcUrXENx6CDweyw/exec";
 </script>
+  <script>
   async function autoSync(){
   let antri = JSON.parse(localStorage.getItem('antrian_gagal')||'[]');
   let el = document.getElementById('syncStatus');
@@ -135,6 +136,7 @@ const URL_GAS="https://script.google.com/macros/s/AKfycbwWKvzZzK6Qz9NAWzV43PQIi5
 window.addEventListener('online', autoSync);
 window.addEventListener('load', autoSync);
 setInterval(autoSync, 15000);
+  </script>
   <script>
 // AUTO UPDATE V65  async function kirimSatu(kirim){
     percobaan++;
