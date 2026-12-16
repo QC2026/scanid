@@ -44,6 +44,19 @@ body{margin:0;background:#080808;color:#ffd700;font-family:sans-serif;padding:12
 </div>
 <div class="btn-keluar" onclick="keluarApp()">❌ KELUAR APLIKASI</div>
 <script>
+      if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(() => {
+      console.log('SW wes aktif!');
+    });
+  }
+
+  // Nek dikandani SW suruh ngirim, langsung kirim!
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'SYNC_KIRIM') {
+      kirimAntrianOffline();
+    }
+  });
+
   (function(){
   try{
     let all = JSON.parse(localStorage.getItem('riwayat_scan')||localStorage.getItem('riwayat')||'[]');
