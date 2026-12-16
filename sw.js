@@ -37,3 +37,16 @@ self.addEventListener('fetch', event => {
     })
   );
 });
+// TAMBAHAN - Tukang kirim otomatis
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'kirim-antrian') {
+    event.waitUntil(
+      // Ngomong neng index.html: "Eh, sinyal wes bali, ndang kirim!"
+      self.clients.matchAll().then(clients => {
+        clients.forEach(client => {
+          client.postMessage({ type: 'SYNC_KIRIM' });
+        });
+      })
+    );
+  }
+});
